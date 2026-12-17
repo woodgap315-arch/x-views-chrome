@@ -8,6 +8,7 @@
   "optExact": { "message": "Exact (1,234)" },
   "optCompact": { "message": "Compact (1.2万 / 1.2K)" },
   "lblColor": { "message": "Count color" },
+  "lblTiers": { "message": "Tiered icons by views" },
   "lblAnim": { "message": "Count animation" },
   "animBounce": { "message": "Bounce" },
   "animPulse": { "message": "Pulse" },

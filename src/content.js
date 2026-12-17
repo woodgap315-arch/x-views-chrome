@@ -8,8 +8,8 @@
 
   const SOURCE = 'x-views';
   const views = new Map(); // tweetId -> count(number)
-  const settings = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce' };
-  const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce' };
+  const settings = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce', tiers: true };
+  const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce', tiers: true };
   const DEFAULT_COLOR = '#1d9bf0';
   const ANIMS = ['none', 'bounce', 'pulse', 'pop'];
 
@@ -22,10 +22,52 @@
   }
   const ARTICLES_SEL = 'article, [role="article"], [data-testid="tweet"]';
 
-  const FALLBACK_ICON =
-    '<svg class="xviews-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-    '<path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"></path>' +
-    '</svg>';
+  const FALLBACK_ICON_PATHS =
+    '<path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"></path>';
+
+  // ---------- 浏览量分级图标 ----------
+  // 5 档：普通(1 柱) → 起量(2 柱) → 热门(3 柱) → 飙升(上升箭头) → 爆款(火焰)
+  // 阈值按原始浏览量数字判定，与显示格式和页面语言无关
+  const TIER_ICONS = [
+    // LV.0 普通：一根矮柱
+    '<rect x="8.5" y="10.5" width="7" height="10.5" rx="1.8"></rect>',
+    // LV.1 起量：两根柱子
+    '<rect x="5" y="12.5" width="6" height="8.5" rx="1.6"></rect><rect x="13" y="6.5" width="6" height="14.5" rx="1.6"></rect>',
+    // LV.2 热门：三根柱子
+    '<rect x="3.5" y="13" width="4.6" height="8" rx="1.3"></rect><rect x="9.7" y="8.6" width="4.6" height="12.4" rx="1.3"></rect><rect x="15.9" y="3.8" width="4.6" height="17.2" rx="1.3"></rect>',
+    // LV.3 飙升：上升折线箭头
+    '<path d="M3.5 16.8 9.2 11.2l4 3.6 6.6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.8 7.4h5.6V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>',
+    // LV.4 爆款：火焰
+    '<path fill-rule="evenodd" clip-rule="evenodd" d="M12.4 2.3c.5 2.7 2.2 4.6 3.7 6.2 1.7 1.8 3.1 3.7 3.1 6.2A7.2 7.2 0 0 1 12 21.9a7.2 7.2 0 0 1-7.2-7.2c0-2.4 1.2-4.4 2.8-5.9.4 1.5 1.2 2.5 2.3 3-.7-3.4.1-6.9 1.5-9.5zM12 20a3.2 3.2 0 0 0 3.3-3.3c0-1.7-1.2-2.8-2-4.2-.9 1-2.6 1.5-3.4 2.8-.4.7-.6 1.4-.6 2A3.2 3.2 0 0 0 12 20z"></path>',
+  ];
+
+  const TIERS = [
+    { min: 0, zh: '普通', en: 'Normal' },
+    { min: 1000, zh: '起量', en: 'Rising' },
+    { min: 10000, zh: '热门', en: 'Hot' },
+    { min: 100000, zh: '飙升', en: 'Trending' },
+    { min: 1000000, zh: '爆款', en: 'Viral' },
+  ];
+
+  function tierIndexOf(n) {
+    let idx = 0;
+    for (let i = 0; i < TIERS.length; i++) {
+      if (n >= TIERS[i].min) idx = i;
+    }
+    return idx;
+  }
+
+  function tierName(idx) {
+    return isZh() ? TIERS[idx].zh : TIERS[idx].en;
+  }
+
+  // 根据设置与档位返回 <svg> 内部内容
+  function iconInner(tierIdx) {
+    if (settings.tiers) return TIER_ICONS[tierIdx];
+    // 关闭分级图标时沿用原版单一柱状图（优先复用 X 页面里的雪碧图）
+    if (document.getElementById('icon-bar-chart')) return '<use href="#icon-bar-chart"></use>';
+    return FALLBACK_ICON_PATHS;
+  }
 
   // ---------- 数字格式化 ----------
 
@@ -197,19 +239,17 @@
     return top && top.parentElement === group ? top : null;
   }
 
-  function makeIcon() {
-    // 新版 X 用 SVG 雪碧图：<use href="#icon-bar-chart">，页面里存在就直接复用
-    if (document.getElementById('icon-bar-chart')) {
-      return '<svg class="xviews-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-bar-chart"></use></svg>';
-    }
-    return FALLBACK_ICON;
-  }
-
   function createItem() {
     const item = document.createElement('div');
     item.setAttribute('data-xviews', '');
     item.className = 'xviews-item';
-    item.innerHTML = '<span class="xviews-inner">' + makeIcon() + '<span class="xviews-num"></span></span>';
+    item.innerHTML =
+      '<span class="xviews-inner">' +
+      '<svg class="xviews-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      iconInner(0) +
+      '</svg>' +
+      '<span class="xviews-num"></span>' +
+      '</span>';
     return item;
   }
 
@@ -281,6 +321,8 @@
 
       const color = normColor(settings.color);
       const anim = normAnim(settings.anim);
+      const tiered = settings.tiers !== false;
+      const tierIdx = tierIndexOf(count);
       const sig =
         String(count) +
         '|' +
@@ -290,13 +332,17 @@
         '|' +
         color +
         '|' +
-        anim;
+        anim +
+        '|' +
+        (tiered ? 't' + tierIdx : 'plain');
       if (item.dataset.sig !== sig) {
         item.dataset.sig = sig;
         item.style.color = color;
         item.dataset.anim = anim;
+        item.dataset.tier = tiered ? String(tierIdx) : '';
+        item.querySelector('.xviews-icon').innerHTML = iconInner(tierIdx);
         item.querySelector('.xviews-num').textContent = formatCount(count);
-        const tip = fullText(count);
+        const tip = fullText(count) + (tiered ? ' · ' + tierName(tierIdx) : '');
         item.setAttribute('title', tip);
         item.setAttribute('aria-label', tip);
       }

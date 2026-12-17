@@ -13,6 +13,7 @@
 - 数字格式可选：自动跟随页面语言 / 完整数字（1,234）/ 缩写（1.2万、1.2K）
 - 浏览量用醒目颜色标出，颜色可在弹窗里自选（6 个预设色 + 自定义取色器，默认 X 蓝 `#1d9bf0`）
 - 数字动效可选：跳跃 / 闪烁 / 弹入 / 关闭（默认跳跃，系统开启“减少动态效果”时自动不动）
+- 浏览量分级图标：按原始浏览量换用 5 档图标——普通（< 1,000，单柱）/ 起量（≥ 1,000，双柱）/ 热门（≥ 1 万，三柱）/ 飙升（≥ 10 万，上升箭头）/ 爆款（≥ 100 万，火焰），可在弹窗里关闭
 - 在扩展弹窗中可开关插件、切换数字格式与动效，并查看当前页面的诊断信息
 - 界面支持中文 / English，跟随浏览器语言自动切换（`_locales/zh_CN`、`_locales/en`）
 - 纯本地处理：不调用官方 API、不向任何外部服务器发送数据、无额外网络请求
@@ -84,6 +85,7 @@ Author on X (Twitter): [@gpsma2025](https://x.com/gpsma2025)
 - Number format options: Auto (follow page language) / Exact (`1,234`) / Compact (`1.2万`, `1.2K`)
 - View counts are highlighted in a vivid color of your choice — 6 presets plus a custom color picker in the popup (default X blue `#1d9bf0`)
 - Count animation options: Bounce / Pulse / Pop in / Off (default Bounce; disabled automatically when the OS asks for reduced motion)
+- Tiered view icons: 5 tiers based on the raw view count — Normal (< 1,000, single bar) / Rising (≥ 1,000, two bars) / Hot (≥ 10K, three bars) / Trending (≥ 100K, rising arrow) / Viral (≥ 1M, flame); can be turned off in the popup
 - Popup with on/off toggle, format and animation selectors and live diagnostics for the current page
 - UI in Chinese / English, automatically following the browser language (`_locales/zh_CN`, `_locales/en`)
 - Fully local: no official API calls, no data sent to any third-party server, no extra network requests

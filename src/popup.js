@@ -1,4 +1,4 @@
-const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce' };
+const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce', tiers: true };
 const DEFAULT_COLOR = '#1d9bf0';
 const ANIMS = ['none', 'bounce', 'pulse', 'pop'];
 
@@ -6,6 +6,7 @@ const enabledEl = document.getElementById('enabled');
 const formatEl = document.getElementById('format');
 const colorEl = document.getElementById('color');
 const animEl = document.getElementById('anim');
+const tiersEl = document.getElementById('tiers');
 const swatchEls = Array.from(document.querySelectorAll('.swatch'));
 const diagBody = document.getElementById('diagBody');
 
@@ -32,6 +33,7 @@ function applyI18n() {
   set('optExact', 'optExact');
   set('optCompact', 'optCompact');
   set('lblColor', 'lblColor');
+  set('lblTiers', 'lblTiers');
   set('lblAnim', 'lblAnim');
   set('animBounce', 'animBounce');
   set('animPulse', 'animPulse');
@@ -60,6 +62,7 @@ chrome.storage.sync.get(DEFAULTS, (v) => {
   enabledEl.checked = v.enabled !== false;
   formatEl.value = v.format || 'auto';
   colorEl.value = normColor(v.color);
+  tiersEl.checked = v.tiers !== false;
   const a = String(v.anim || '');
   animEl.value = ANIMS.indexOf(a) !== -1 ? a : 'bounce';
 });
@@ -78,6 +81,10 @@ colorEl.addEventListener('input', () => {
 
 animEl.addEventListener('change', () => {
   chrome.storage.sync.set({ anim: animEl.value });
+});
+
+tiersEl.addEventListener('change', () => {
+  chrome.storage.sync.set({ tiers: tiersEl.checked });
 });
 
 swatchEls.forEach((btn) => {
