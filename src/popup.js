@@ -22,6 +22,11 @@ const diagBody = document.getElementById('diagBody');
 const toastEl = document.getElementById('toast');
 const btnExport = document.getElementById('btnExport');
 const btnOptions = document.getElementById('btnOptions');
+const verText = document.getElementById('verText');
+const btnCheckUpdate = document.getElementById('btnCheckUpdate');
+const updateStatus = document.getElementById('updateStatus');
+const btnUpdate = document.getElementById('btnUpdate');
+const UPDATE_PAGE = 'https://43-156-84-100.sslip.io/xviews/download';
 
 function t(key, subs) {
   try {
@@ -57,6 +62,8 @@ function applyI18n() {
   set('authorLink', 'authorLink');
   set('btnExport', 'btnExport');
   set('btnOptions', 'btnOptions');
+  set('btnCheckUpdate', 'btnCheckUpdate');
+  if (btnUpdate) btnUpdate.textContent = t('btnUpdate');
   diagBody.textContent = t('diagChecking');
   document.title = t('extName');
 
@@ -243,3 +250,83 @@ if (btnExport) {
 }
 
 refreshDiag();
+
+// ---------- 版本与更新检查 ----------
+let currentVersion = '';
+let updateDownloadUrl = UPDATE_PAGE;
+try {
+  currentVersion = chrome.runtime.getManifest().version;
+} catch (e) {
+  currentVersion = '';
+}
+if (verText) verText.textContent = currentVersion ? '当前版本 v' + currentVersion : '';
+
+function renderUpdate(info) {
+  if (!updateStatus) return;
+  if (!info) return;
+  if (info.error) {
+    updateStatus.className = 'update-status';
+    updateStatus.textContent = t('updateError');
+    if (btnUpdate) btnUpdate.classList.add('hide');
+    return;
+  }
+  if (info.hasUpdate) {
+    updateStatus.className = 'update-status new';
+    const notes = info.notes ? ' · ' + info.notes : '';
+    updateStatus.textContent = (t('updateFound') || '发现新版本 v$1').replace('$1', info.latest) + notes;
+    if (btnUpdate) {
+      updateDownloadUrl = info.downloadUrl || UPDATE_PAGE;
+      btnUpdate.classList.remove('hide');
+    }
+  } else {
+    updateStatus.className = 'update-status ok';
+    updateStatus.textContent = (t('updateLatest') || '已是最新版本（v$1）').replace('$1', info.latest || currentVersion);
+    if (btnUpdate) btnUpdate.classList.add('hide');
+  }
+}
+
+function requestUpdateCheck() {
+  if (!btnCheckUpdate) return;
+  btnCheckUpdate.disabled = true;
+  if (updateStatus) {
+    updateStatus.className = 'update-status';
+    updateStatus.textContent = t('updateChecking');
+  }
+  try {
+    chrome.runtime.sendMessage({ type: 'xviews-check-update' }, (res) => {
+      btnCheckUpdate.disabled = false;
+      if (chrome.runtime.lastError || !res) {
+        if (updateStatus) updateStatus.textContent = t('updateError');
+        return;
+      }
+      renderUpdate(res);
+    });
+  } catch (e) {
+    btnCheckUpdate.disabled = false;
+    if (updateStatus) updateStatus.textContent = t('updateError');
+  }
+}
+
+if (btnCheckUpdate) btnCheckUpdate.addEventListener('click', requestUpdateCheck);
+if (btnUpdate) {
+  btnUpdate.addEventListener('click', () => {
+    try {
+      chrome.tabs.create({ url: updateDownloadUrl });
+      showToast(t('updateOpen'));
+    } catch (e) {
+      /* 忽略 */
+    }
+  });
+}
+
+// 打开弹窗时：先显示缓存的上次结果，超过 10 分钟或从未检查过则自动检查一次
+try {
+  chrome.storage.local.get(['xviewsUpdate'], (v) => {
+    const info = v && v.xviewsUpdate;
+    if (info) renderUpdate(info);
+    const stale = !info || !info.checkedAt || Date.now() - info.checkedAt > 10 * 60 * 1000;
+    if (stale) requestUpdateCheck();
+  });
+} catch (e) {
+  requestUpdateCheck();
+}

@@ -182,6 +182,71 @@ h1 {
   color: #71767b;
 }
 
+.update-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #16181c;
+  border: 1px solid #2f3336;
+  border-radius: 10px;
+}
+
+.update-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #c0c4c7;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #1d9bf0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.link-btn:disabled {
+  color: #71767b;
+  cursor: default;
+  text-decoration: none;
+}
+
+.update-status {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8b949e;
+  min-height: 16px;
+  line-height: 1.5;
+}
+
+.update-status.new {
+  color: #ff6b5e;
+  font-weight: 600;
+}
+
+.update-status.ok {
+  color: #00ba7c;
+}
+
+.update-btn {
+  width: 100%;
+  margin-top: 8px;
+  height: 30px;
+  font-size: 12.5px;
+}
+
+.hide {
+  display: none !important;
+}
+
 .author {
   margin: 8px 0 0;
   font-size: 12px;

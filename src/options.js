@@ -140,7 +140,7 @@
         exporting: '正在导出…',
         exportEmpty: '当前标签页不是 X 页面，或页面里还没有可导出的浏览量数据',
         exportDone: '已导出 $1 条，请查看浏览器下载',
-        foot: 'X Views Badge v2.4.0 · 设置即时生效 · 作者 X：',
+        foot: 'X Views Badge v2.5.0 · 设置即时生效 · 作者 X：',
       }
     : {
         docTitle: 'X Views Badge · Settings',
@@ -184,7 +184,7 @@
         exporting: 'Exporting…',
         exportEmpty: 'The active tab is not an X page, or has no parsed view data yet',
         exportDone: 'Exported $1 rows — check your downloads',
-        foot: 'X Views Badge v2.4.0 · Settings apply instantly · Author on X: ',
+        foot: 'X Views Badge v2.5.0 · Settings apply instantly · Author on X: ',
       };
 
   const state = JSON.parse(JSON.stringify(DEFAULTS));

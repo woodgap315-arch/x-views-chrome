@@ -1,6 +1,6 @@
 {
   "extName": { "message": "X Views Badge" },
-  "extDesc": { "message": "Show view counts directly in the action bar of every post on X (Twitter). Parsed locally, no data leaves your browser." },
+  "extDesc": { "message": "Show view counts directly in the action bar of every post on X (Twitter). View data is parsed locally; only your current version number is sent to the author's update server when checking for updates." },
   "popupSub": { "message": "Show view counts on every post's action bar" },
   "lblEnabled": { "message": "Enable extension" },
   "lblFormat": { "message": "Number format" },
@@ -41,5 +41,12 @@
   "btnOptions": { "message": "More settings" },
   "toastExporting": { "message": "Exporting…" },
   "toastEmpty": { "message": "No view data to export on this page" },
-  "toastDone": { "message": "Exported $1 rows — check your downloads" }
+  "toastDone": { "message": "Exported $1 rows — check your downloads" },
+  "btnCheckUpdate": { "message": "Check for updates" },
+  "updateChecking": { "message": "Checking for updates…" },
+  "updateLatest": { "message": "You're on the latest version (v$1)" },
+  "updateFound": { "message": "New version v$1 available" },
+  "updateError": { "message": "Can't reach the update server right now — try again later" },
+  "btnUpdate": { "message": "Download update" },
+  "updateOpen": { "message": "Download opened: extract over the extension folder, then click Reload in chrome://extensions" }
 }

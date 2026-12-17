@@ -18,8 +18,10 @@
 - 高级设置页（弹窗点「高级设置」）：实时预览 5 档效果；5 套分级图标模板任选；24 色调色板选主色；自定义 4 个分级阈值（需严格递增）；每档单独配色或跟随主色；开关「显示互动率」——在浏览量后追加（回复+转帖+喜欢+收藏）÷ 浏览 的百分比
 - 数据导出：弹窗或设置页一键把当前页帖子的链接、作者、浏览量、回复、转帖、喜欢、收藏、互动率导出为 CSV（带 BOM，Excel 直接打开）
 - 在扩展弹窗中可开关插件、切换数字格式与动效，并查看当前页面的诊断信息；弹窗底部附作者 X（Twitter）：[@gpsma2025](https://x.com/gpsma2025)
+- 在线更新检查：弹窗显示当前版本，点「检查更新」或每 6 小时自动检查更新服务器；发现新版本时弹窗高亮提示、扩展图标显示 `NEW` 角标，并可一键下载新版本压缩包（下载后解压覆盖插件目录，在 `chrome://extensions/` 点「重新加载」即完成升级）
 - 界面支持中文 / English，跟随浏览器语言自动切换（`_locales/zh_CN`、`_locales/en`）
-- 纯本地处理：不调用官方 API、不向任何外部服务器发送数据、无额外网络请求
+- 隐私：浏览数据只在本地解析与渲染，不向任何第三方发送；仅在检查更新时向作者自建的腾讯云服务器发送当前版本号（不含任何 X 数据），下载统计只记录下载次数与混淆后的 IP 指纹
+- 作者自建下载统计后台（`server/`，部署在腾讯云）：`/xviews/download` 每次下载计数，统计页 `/xviews/admin` 需管理密钥才能查看（累计下载、今日、近 7/30 天、独立 IP、按版本、近 14 天趋势、最近记录）
 
 ## 安装（开发者模式加载）
 
@@ -37,7 +39,9 @@
 | `src/main.js` | 页面主世界（`document_start`） | 拦截 X 自身的 GraphQL 响应，递归找出推文对象里的 `views.count` / `ext_views.count`，通过 `postMessage` 交给内容脚本 |
 | `src/content.js` | 隔离世界内容脚本 | 按帖子状态 ID 或操作栏 `aria-label`（如「…、45761491 次观看」）取得浏览量，在操作栏「喜欢」按钮右侧插入浏览量节点；MutationObserver 适配 SPA 切页与虚拟列表复用 |
 | `src/content.css` | — | 贴近 X 原生灰字的样式 |
-| `src/popup.*` | 扩展弹窗 | 开关、数字格式、当前页面诊断 |
+| `src/background.js` | 后台 Service Worker | 每 6 小时或收到消息时请求 `/xviews/latest.json` 检查更新，有新版本时设置 `NEW` 角标并缓存结果 |
+| `src/popup.*` | 扩展弹窗 | 开关、数字格式、版本与检查更新、当前页面诊断 |
+| `server/` | 腾讯云 `/opt/x-views-badge/` | Flask 统计与发布服务：`latest.json`、`download` 计数下载、`admin` 密钥保护后台 |
 
 细节：
 
@@ -48,8 +52,10 @@
 
 ## 权限
 
-- `storage`：保存开关与格式设置（`chrome.storage.sync`）
-- 站点仅限 `https://x.com/*` 与 `https://twitter.com/*`
+- `storage`：保存开关与格式设置（`chrome.storage.sync`）、缓存更新检查结果（`chrome.storage.local`）
+- `alarms`：每 6 小时检查一次新版本
+- 站点权限：仅 `https://x.com/*`、`https://twitter.com/*` 与作者更新服务器 `https://43-156-84-100.sslip.io/*`
+- `server/` 后台依赖：Python 3 + Flask + SQLite（标准库）；下载统计数据库只存时间、版本、加盐 IP 哈希与 UA
 
 ## 目录结构
 
@@ -62,10 +68,22 @@ x-views-chrome/
    ├─ main.js       页面主世界：接口响应拦截
    ├─ content.js    内容脚本：DOM 定位与注入
    ├─ content.css
+   ├─ background.js 后台：更新检查与 NEW 角标
    ├─ popup.html
    ├─ popup.css
    └─ popup.js
+server/
+   ├─ xviews_stats.py  腾讯云 Flask 服务：版本发布、下载计数、后台 API
+   └─ admin.html       密钥保护的下载统计后台页面
+tools/
+   └─ update.ps1       Windows 一键更新：查最新版 → 下载 → 解压覆盖插件目录
 ```
+
+## 在线更新与下载统计
+
+- 更新地址（腾讯云，Caddy 443 反代）：`https://43-156-84-100.sslip.io/xviews/latest.json`；下载：`https://43-156-84-100.sslip.io/xviews/download`；后台：`https://43-156-84-100.sslip.io/xviews/admin`（需管理密钥，密钥只存在服务器 `/opt/x-views-badge/config.json`，不进仓库）
+- 未上架 Chrome 应用商店的未打包扩展，Chrome 不允许静默自更新；因此采用「自动检查更新 + 角标提示 + 弹窗一键下载」，Windows 用户也可运行 `pwsh tools\update.ps1 -Dir <插件目录>` 一键下载并覆盖，之后在 `chrome://extensions/` 点「重新加载」
+- 发布新版本：改 `manifest.json` 版本号 → 打包 `x-views-chrome-<版本>.zip` → 与 `releases/latest.json` 一起上传到 `/opt/x-views-badge/releases/`（`latest.json` 字段：`name/version/publishedAt/notes/file/downloadUrl`），扩展端 6 小时内或打开弹窗时即可感知
 
 ## 免责说明
 
@@ -92,9 +110,11 @@ Author on X (Twitter): [@gpsma2025](https://x.com/gpsma2025)
 - Tiered view icons: 5 tiers based on the raw view count — Normal / Rising / Hot / Trending / Viral (≥ 1M, red and bouncing); can be turned off. Five icon templates to choose from on the settings page: **Signal bars** (1 bar / 2 bars / 3 bars / rising arrow / flame), **Stars** (1 star / 2 stars / 3 stars / sparkle / meteor), **Badge** (dot / ring / double ring / diamond / crown), **Little devil** (horned dot / horned face / grinning devil / trident / devil head) and **Dancing figures** (stand / wave / bounce / kick / party) — every template has its own viral icon, always red and bouncing; the dancing figures even dance differently at each tier (idle, wave, bounce, kick, party)
 - Advanced settings page (popup → “More settings”): live preview of all 5 tiers; 5 tier-icon templates to pick from; 24-color palette for the main color; customize the 4 thresholds (must strictly increase); per-tier colors or follow the main color; optional engagement rate appended after the count — (replies + reposts + likes + bookmarks) ÷ views
 - Data export: one-click CSV of posts on the current page (URL, author, views, replies, reposts, likes, bookmarks, engagement), UTF-8 BOM ready for Excel
-- Popup with on/off toggle, format and animation selectors and live diagnostics for the current page; the popup footer links to the author on X: [@gpsma2025](https://x.com/gpsma2025)
+- Popup with on/off toggle, format and animation selectors, live diagnostics for the current page, plus version info and an update checker (new-version banner, `NEW` badge, one-click download); the popup footer links to the author on X: [@gpsma2025](https://x.com/gpsma2025)
+- Update check: the popup shows the current version; it checks the update server on open (throttled to once per 10 minutes), the background service worker checks every 6 hours, and the toolbar icon shows a `NEW` badge when an update is available — download the new zip, extract over the extension folder and click Reload in `chrome://extensions/` (Chrome only auto-updates extensions installed from the Chrome Web Store)
 - UI in Chinese / English, automatically following the browser language (`_locales/zh_CN`, `_locales/en`)
-- Fully local: no official API calls, no data sent to any third-party server, no extra network requests
+- Privacy: view data is parsed and rendered locally and never sent to third parties; only your current version number is sent to the author's self-hosted Tencent Cloud update server when checking for updates, and the download counter stores only counts and a salted IP fingerprint
+- Self-hosted download stats backend (`server/`, deployed on Tencent Cloud): `/xviews/download` counts each download; the admin page `/xviews/admin` requires the admin key (total, today, 7/30-day counts, unique IPs, per-version, 14-day trend, recent rows)
 
 ## Install (unpacked)
 
@@ -112,7 +132,9 @@ Requires Chrome 111+ (Manifest V3, `world: "MAIN"` content script). Other Chromi
 | `src/main.js` | Page main world (`document_start`) | Intercepts X's own GraphQL responses, recursively collects `views.count` / `ext_views.count` from tweet objects and forwards them to the content script via `postMessage` |
 | `src/content.js` | Isolated-world content script | Resolves a post's view count from the captured map by status ID, or falls back to the action bar's `aria-label` (e.g. `…、45761491 次观看`), then inserts a view-count node right after the Like button; a MutationObserver handles SPA navigation and virtualized list recycling |
 | `src/content.css` | — | Styling that matches X's native secondary text color |
-| `src/popup.*` | Extension popup | On/off toggle, number format, on-page diagnostics |
+| `src/background.js` | Background service worker | Checks `/xviews/latest.json` every 6 hours (or on request), sets the `NEW` badge when an update exists and caches the result |
+| `src/popup.*` | Extension popup | On/off toggle, number format, version + update check, on-page diagnostics |
+| `server/` | Tencent Cloud `/opt/x-views-badge/` | Flask stats & release service: `latest.json`, `download` (counted), key-protected `admin` page |
 
 Notes:
 
@@ -123,8 +145,10 @@ Notes:
 
 ## Permissions
 
-- `storage`: saves the toggle and format preference (`chrome.storage.sync`)
-- Restricted to `https://x.com/*` and `https://twitter.com/*`
+- `storage`: saves the toggle and format preference (`chrome.storage.sync`) and caches update-check results (`chrome.storage.local`)
+- `alarms`: checks for a new version every 6 hours
+- Host permissions: only `https://x.com/*`, `https://twitter.com/*` and the author's update server `https://43-156-84-100.sslip.io/*`
+- `server/` runtime: Python 3 + Flask + SQLite (stdlib); the stats DB stores only timestamp, version, salted IP hash and UA
 
 ## Project layout
 
@@ -137,10 +161,22 @@ x-views-chrome/
    ├─ main.js       Page main world: API response interception
    ├─ content.js    Content script: DOM targeting and injection
    ├─ content.css
+   ├─ background.js Service worker: update check + NEW badge
    ├─ popup.html
    ├─ popup.css
    └─ popup.js
+server/
+   ├─ xviews_stats.py  Tencent Cloud Flask service: release info, download counter, admin API
+   └─ admin.html       Key-protected download stats dashboard
+tools/
+   └─ update.ps1       One-click Windows updater: check → download → extract over the extension folder
 ```
+
+## Updates & download stats
+
+- Endpoints (Tencent Cloud, reverse-proxied by Caddy on 443): update info `https://43-156-84-100.sslip.io/xviews/latest.json`; download `https://43-156-84-100.sslip.io/xviews/download`; admin `https://43-156-84-100.sslip.io/xviews/admin` (admin key required; the key lives only in `/opt/x-views-badge/config.json` on the server and is never committed)
+- Chrome does not allow unpacked extensions outside the Chrome Web Store to silently self-update, so the extension does an automatic update check with a `NEW` badge and a one-click download in the popup; on Windows you can run `pwsh tools\update.ps1 -Dir <extension folder>` to fetch and overlay the new version, then click Reload in `chrome://extensions/`
+- Publishing a release: bump `manifest.json` → build `x-views-chrome-<version>.zip` → upload it with `releases/latest.json` to `/opt/x-views-badge/releases/` (`latest.json` fields: `name/version/publishedAt/notes/file/downloadUrl`); clients pick it up within 6 hours or when the popup opens
 
 ## Disclaimer
 

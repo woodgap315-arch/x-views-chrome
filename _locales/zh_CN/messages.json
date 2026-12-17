@@ -1,6 +1,6 @@
 {
   "extName": { "message": "X 浏览量直显" },
-  "extDesc": { "message": "在 X（Twitter）时间线每条帖子的操作栏直接显示浏览量，数字本地解析，不上传任何数据。" },
+  "extDesc": { "message": "在 X（Twitter）时间线每条帖子的操作栏直接显示浏览量；浏览数据只在本地解析，仅检查更新时向作者自建服务器发送当前版本号。" },
   "popupSub": { "message": "在时间线每条帖子的操作栏显示浏览数" },
   "lblEnabled": { "message": "启用插件" },
   "lblFormat": { "message": "数字格式" },
@@ -41,5 +41,12 @@
   "btnOptions": { "message": "高级设置" },
   "toastExporting": { "message": "正在导出…" },
   "toastEmpty": { "message": "当前页没有可导出的浏览量数据" },
-  "toastDone": { "message": "已导出 $1 条，请查看浏览器下载" }
+  "toastDone": { "message": "已导出 $1 条，请查看浏览器下载" },
+  "btnCheckUpdate": { "message": "检查更新" },
+  "updateChecking": { "message": "正在检查更新…" },
+  "updateLatest": { "message": "已是最新版本（v$1）" },
+  "updateFound": { "message": "发现新版本 v$1" },
+  "updateError": { "message": "暂时连不上更新服务器，稍后再试" },
+  "btnUpdate": { "message": "下载新版本" },
+  "updateOpen": { "message": "已打开下载链接：解压覆盖插件文件夹后，在 chrome://extensions 点「重新加载」" }
 }

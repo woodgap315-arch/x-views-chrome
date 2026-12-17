@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>X Views Badge · 下载统计后台</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #07090c; color: #e7e9ea; min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  .glow { position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(800px 380px at 8% -8%, rgba(29,155,240,.2), transparent 62%),
+      radial-gradient(700px 380px at 94% 0%, rgba(255,46,26,.12), transparent 60%);
+  }
+  .page { position: relative; max-width: 980px; margin: 0 auto; padding: 42px 24px 60px; }
+  .kick { font-size: 11px; letter-spacing: 2.4px; font-weight: 800; color: #1d9bf0; }
+  h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 800; }
+  .sub { margin: 0 0 22px; font-size: 13px; color: #8b949e; }
+  .card { background: rgba(18,22,28,.88); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 20px 22px; margin-bottom: 16px; box-shadow: 0 14px 38px rgba(0,0,0,.4); }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  .login { max-width: 520px; margin: 40px auto; }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  input[type=password] {
+    flex: 1; background: #0f1318; color: #e7e9ea; border: 1px solid rgba(255,255,255,.14);
+    border-radius: 10px; padding: 11px 13px; font-size: 14px; outline: none;
+  }
+  input[type=password]:focus { border-color: #1d9bf0; box-shadow: 0 0 0 3px rgba(29,155,240,.18); }
+  button {
+    background: linear-gradient(135deg, #1d9bf0, #0f7fd0); color: #fff; border: 0; border-radius: 10px;
+    padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  button.ghost { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+  button:disabled { opacity: .5; cursor: default; }
+  .err { color: #ff6b6b; font-size: 12.5px; min-height: 18px; margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { background: #000; border: 1px solid #232a33; border-radius: 14px; padding: 15px 16px; }
+  .stat .k { font-size: 12px; color: #8b949e; }
+  .stat .v { font-size: 30px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat.hl .v { color: #1d9bf0; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 140px; padding-top: 8px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+  .bar { width: 100%; max-width: 34px; background: linear-gradient(180deg, #38bdf8, #1d9bf0); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+  .bar-wrap .n { font-size: 11px; color: #9aa4af; font-variant-numeric: tabular-nums; }
+  .bar-wrap .d { font-size: 10px; color: #6e7681; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  th { color: #8b949e; font-weight: 600; }
+  td.mono { font-variant-numeric: tabular-nums; white-space: nowrap; color: #c9d1d9; }
+  .muted { color: #6e7681; font-size: 12px; }
+  .hide { display: none !important; }
+  @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="page">
+  <div class="kick">X VIEWS BADGE · ADMIN</div>
+  <h1>插件下载统计后台</h1>
+  <p class="sub">仅持有管理密钥的人可查看 · 数据保存在腾讯云服务器本地 SQLite</p>
+
+  <div class="card login" id="loginCard">
+    <h2>输入管理密钥</h2>
+    <div class="muted">密钥只在你的服务器 config.json 中，页面不会公开任何统计数字。</div>
+    <div class="row">
+      <input type="password" id="keyInput" placeholder="管理密钥" autocomplete="off">
+      <button id="btnLogin">进入后台</button>
+    </div>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="dash" class="hide">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h2 style="margin:0">总览 <span class="muted" id="genAt"></span></h2></div>
+        <div><button id="btnRefresh">刷新</button> <button class="ghost" id="btnLogout">退出</button></div>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="stat hl"><div class="k">累计下载</div><div class="v" id="sTotal">-</div></div>
+        <div class="stat"><div class="k">今日下载</div><div class="v" id="sToday">-</div></div>
+        <div class="stat"><div class="k">近 7 天</div><div class="v" id="s7">-</div></div>
+        <div class="stat"><div class="k">近 30 天</div><div class="v" id="s30">-</div></div>
+        <div class="stat"><div class="k">独立 IP（累计）</div><div class="v" id="sUniq">-</div></div>
+        <div class="stat"><div class="k">独立 IP（近 7 天）</div><div class="v" id="sUniq7">-</div></div>
+        <div class="stat"><div class="k">当前最新版本</div><div class="v" id="sVer" style="font-size:22px">-</div></div>
+        <div class="stat"><div class="k">统计时间</div><div class="v" id="sNow" style="font-size:14px;font-weight:600">-</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>近 14 天下载趋势</h2>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card">
+      <h2>按版本统计</h2>
+      <table><thead><tr><th>版本</th><th>下载次数</th></tr></thead><tbody id="verBody"></tbody></table>
+    </div>
+
+    <div class="card">
+      <h2>最近下载记录（最多 30 条）</h2>
+      <div class="muted" style="margin-bottom:8px">IP 只保存加盐哈希前 8 位，不存明文。</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>时间</th><th>版本</th><th>IP 指纹</th><th>系统</th><th>来源</th></tr></thead>
+          <tbody id="recBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY_STORE = 'xviews_admin_key';
+  var key = '';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function showErr(msg) { $('loginErr').textContent = msg || ''; }
+
+  async function loadStats() {
+    if (!key) return;
+    $('btnRefresh').disabled = true;
+    try {
+      var res = await fetch('/xviews/api/stats', { headers: { 'X-Admin-Key': key }, cache: 'no-store' });
+      if (res.status === 401) {
+        localStorage.removeItem(KEY_STORE);
+        key = '';
+        $('dash').classList.add('hide');
+        $('loginCard').classList.remove('hide');
+        showErr('密钥不正确，请重新输入');
+        return;
+      }
+      var d = await res.json();
+      if (!d.ok) throw new Error('bad');
+      $('loginCard').classList.add('hide');
+      $('dash').classList.remove('hide');
+      $('sTotal').textContent = d.total;
+      $('sToday').textContent = d.today;
+      $('s7').textContent = d.last7;
+      $('s30').textContent = d.last30;
+      $('sUniq').textContent = d.uniqueIps;
+      $('sUniq7').textContent = d.uniqueIps7;
+      $('sVer').textContent = d.latestVersion ? 'v' + d.latestVersion : '-';
+      $('genAt').textContent = '更新于 ' + (d.generatedAt || '').replace('T', ' ');
+      $('sNow').textContent = new Date().toLocaleString();
+      // 趋势柱
+      var max = 1;
+      d.byDay.forEach(function (x) { if (x.count > max) max = x.count; });
+      $('bars').innerHTML = d.byDay.map(function (x) {
+        var h = Math.max(2, Math.round((x.count / max) * 108));
+        return '<div class="bar-wrap" title="' + esc(x.date) + '：' + x.count + ' 次">' +
+          '<div class="n">' + x.count + '</div>' +
+          '<div class="bar" style="height:' + h + 'px"></div>' +
+          '<div class="d">' + esc(x.date.slice(5)) + '</div></div>';
+      }).join('');
+      $('verBody').innerHTML = d.byVersion.length
+        ? d.byVersion.map(function (x) { return '<tr><td>v' + esc(x.version) + '</td><td class="mono">' + x.count + '</td></tr>'; }).join('')
+        : '<tr><td colspan="2" class="muted">暂无数据</td></tr>';
+      $('recBody').innerHTML = d.recent.length
+        ? d.recent.map(function (r) {
+            return '<tr><td class="mono">' + esc((r.ts || '').replace('T', ' ').slice(0, 19)) + '</td><td>v' + esc(r.version) + '</td><td class="mono">' + esc(r.ip) + '</td><td>' + esc(r.os) + '</td><td class="muted">' + esc(r.referer || '-') + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="5" class="muted">暂无下载记录</td></tr>';
+    } catch (e) {
+      showErr('加载失败：' + (e && e.message ? e.message : e));
+    } finally {
+      $('btnRefresh').disabled = false;
+    }
+  }
+
+  $('btnLogin').addEventListener('click', function () {
+    key = $('keyInput').value.trim();
+    if (!key) { showErr('请输入管理密钥'); return; }
+    showErr('');
+    loadStats().then(function () {
+      if ($('dash').classList.contains('hide')) return;
+      localStorage.setItem(KEY_STORE, key);
+    });
+  });
+  $('keyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnLogin').click(); });
+  $('btnRefresh').addEventListener('click', loadStats);
+  $('btnLogout').addEventListener('click', function () {
+    localStorage.removeItem(KEY_STORE); key = ''; $('dash').classList.add('hide'); $('loginCard').classList.remove('hide'); $('keyInput').value = '';
+  });
+
+  var saved = localStorage.getItem(KEY_STORE);
+  if (saved) { key = saved; loadStats(); }
+})();
+</script>
+</body>
+</html>
