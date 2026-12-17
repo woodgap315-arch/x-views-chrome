@@ -73,10 +73,12 @@
   // ---------- 浏览量分级图标 ----------
   // 5 档：普通 → 起量 → 热门 → 飙升 → 爆款（火焰）
   // 阈值按原始浏览量数字判定，与显示格式和页面语言无关
-  // 提供 3 套图标模板，可在设置页选择（settings.tierIconSet）：
-  //   signal 信号柱（默认）：单柱 / 双柱 / 三柱 / 上升折线箭头 / 火焰
-  //   star   星芒：一星 / 二星 / 三星 / 四角星芒 / 火焰
-  //   badge  徽章：圆点 / 圆环 / 双环靶心 / 钻石 / 火焰
+  // 4 套图标模板，可在设置页选择（settings.tierIconSet）：
+  //   signal 信号柱（默认）：单柱 / 双柱 / 三柱 / 上升折线箭头 / 燃烧火焰
+  //   star   星芒：一星 / 二星 / 三星 / 四角星芒 / 流星
+  //   badge  徽章：圆点 / 圆环 / 双环靶心 / 钻石 / 王冠
+  //   devil  小恶魔：小角头 / 圆脸双角 / 坏笑恶魔脸 / 三叉戟 / 恶魔头
+  // 每套的 LV.4 爆款图标各不相同，但统一走样式里的红色 + 持续跳动（xviews-fire）
 
   // LV.4 爆款：燃烧的火焰（红色外焰 + 橙黄色内焰，配合样式里的持续跳动动画），三套模板共用
   const FLAME_ICON =
@@ -115,7 +117,10 @@
       starAt(6.5, 12, 0.62) + starAt(17.5, 12, 0.62),
       starAt(4.9, 12, 0.48) + starAt(12, 12, 0.48) + starAt(19.1, 12, 0.48),
       '<path d="M12 2c.7 5.6 4.4 9.3 10 10-5.6.7-9.3 4.4-10 10-.7-5.6-4.4-9.3-10-10 5.6-.7 9.3-4.4 10-10z"></path><circle cx="19.6" cy="4.6" r="1.5"></circle>',
-      FLAME_ICON,
+      // LV.4 爆款：流星（右上大星 + 左下三道尾迹）
+      '<g transform="translate(8.84 1.24) scale(0.58)"><path d="' +
+        STAR_PATH +
+        '"></path></g><path d="M2.6 14.6 8.8 12.2M3.4 19.6 10.2 16.8M8.6 21.4 12.4 19.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>',
     ],
     // 模板 C：徽章
     badge: [
@@ -123,10 +128,24 @@
       '<circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="2.4"></circle>',
       '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"></circle><circle cx="12" cy="12" r="4.2"></circle>',
       '<path d="M7.4 3.2h9.2l4.8 6.4L12 21.4 2.6 9.6z"></path><path d="M2.6 9.6h18.8M9.2 9.6 12 21.4l2.8-11.8M7.4 3.2l1.8 6.4M16.6 3.2l-1.8 6.4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.1" stroke-linejoin="round"></path>',
-      FLAME_ICON,
+      // LV.4 爆款：王冠
+      '<path d="M3 8.6 7.4 12 12 4.4 16.6 12 21 8.6l-1.7 10.2H4.7z"></path><rect x="4.7" y="19.6" width="14.6" height="2.1" rx="1.05"></rect><circle cx="3" cy="7.2" r="1.5"></circle><circle cx="12" cy="3.8" r="1.7"></circle><circle cx="21" cy="7.2" r="1.5"></circle>',
+    ],
+    // 模板 D：小恶魔（有趣风格，尖角 + 坏笑 + 三叉戟）
+    devil: [
+      // LV.0 小角头：小圆脑袋 + 两只小尖角
+      '<circle cx="12" cy="14.8" r="4.4"></circle><path d="M8.9 11.5 8.1 6.8l3.4 2.7zM15.1 11.5l.8-4.7-3.4 2.7z"></path>',
+      // LV.1 圆脸双角：线条脑袋 + 双角 + 豆豆眼
+      '<circle cx="12" cy="14.2" r="6.4" fill="none" stroke="currentColor" stroke-width="2.2"></circle><path d="M7.6 10.2 6.4 4.8l4.4 2.9zM16.4 10.2l1.2-5.4-4.4 2.9z"></path><circle cx="9.7" cy="13.8" r="1.35"></circle><circle cx="14.3" cy="13.8" r="1.35"></circle>',
+      // LV.2 坏笑恶魔脸：圆脸 + 双角 + 眼睛 + 上扬坏笑
+      '<circle cx="12" cy="14" r="7" fill="none" stroke="currentColor" stroke-width="2.2"></circle><path d="M7 9.6 5.6 4l4.8 3.1zM17 9.6l1.4-5.6-4.8 3.1z"></path><circle cx="9.5" cy="13.2" r="1.45"></circle><circle cx="14.5" cy="13.2" r="1.45"></circle><path d="M8.6 16.8c1.7 1.9 5.1 1.9 6.8 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>',
+      // LV.3 三叉戟（恶魔草叉）
+      '<path d="M12 3.4v17.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"></path><path d="M6 4v4.6c0 2.9 2.6 4.8 6 4.8s6-1.9 6-4.8V4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"></path><path d="M12 2.6l1.6 3h-3.2z"></path>',
+      // LV.4 爆款：恶魔头（双角 + 镂空眼睛 + 咧嘴坏笑，红色持续跳动）
+      '<path d="M6.6 9.4 4.8 2.6l5.2 3.5zM17.4 9.4l1.8-6.8-5.2 3.5z"></path><path fill-rule="evenodd" d="M12 4.2c-4.7 0-8.2 3.4-8.2 7.7 0 4.8 3.6 8.3 8.2 8.3s8.2-3.5 8.2-8.3c0-4.3-3.5-7.7-8.2-7.7zM9.3 12.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM14.7 12.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM8.3 16.1c1.3 2.1 6.1 2.1 7.4 0-.3 2.3-1.9 3.6-3.7 3.6s-3.4-1.3-3.7-3.6z"></path>',
     ],
   };
-  const ICON_SET_KEYS = ['signal', 'star', 'badge'];
+  const ICON_SET_KEYS = ['signal', 'star', 'badge', 'devil'];
 
   function normIconSet(s) {
     return ICON_SET_KEYS.indexOf(s) !== -1 ? s : 'signal';

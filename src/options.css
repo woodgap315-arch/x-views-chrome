@@ -400,7 +400,7 @@ input[type="color"] {
 
 .template-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin-bottom: 16px;
   transition: opacity 0.2s;
@@ -458,7 +458,7 @@ input[type="color"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 3px;
   height: 30px;
 }
 
@@ -466,14 +466,14 @@ input[type="color"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
+  width: 19px;
   height: 22px;
   color: #1d9bf0;
 }
 
 .tpl-ico svg {
-  width: 21px;
-  height: 21px;
+  width: 19px;
+  height: 19px;
   fill: currentColor;
   flex-shrink: 0;
 }
