@@ -14,8 +14,8 @@
 - 数字格式可选：自动跟随页面语言 / 完整数字（1,234）/ 缩写（1.2万、1.2K）
 - 浏览量用醒目颜色标出，颜色可在弹窗里自选（预设色点 + 自定义取色器）；高级设置页提供 24 色调色板 + 自定义取色（默认 X 蓝 `#1d9bf0`）
 - 数字动效可选：跳跃 / 闪烁 / 弹入 / 关闭（默认跳跃，系统开启“减少动态效果”时自动不动）
-- 浏览量分级图标：按原始浏览量换用 5 档图标——普通（< 1,000，单柱）/ 起量（≥ 1,000，双柱）/ 热门（≥ 1 万，三柱）/ 飙升（≥ 10 万，上升箭头）/ 爆款（≥ 100 万，红色燃烧火焰，持续跳动），可在弹窗里关闭
-- 高级设置页（弹窗点「高级设置」）：实时预览 5 档效果；24 色调色板选主色；自定义 4 个分级阈值（需严格递增）；每档单独配色或跟随主色；开关「显示互动率」——在浏览量后追加（回复+转帖+喜欢+收藏）÷ 浏览 的百分比
+- 浏览量分级图标：按原始浏览量换用 5 档图标——普通 / 起量 / 热门 / 飙升 / 爆款（≥ 100 万红色燃烧火焰，持续跳动），可关闭；内置 3 套图标模板（设置页可选）：**信号柱**（单柱/双柱/三柱/上升箭头）、**星芒**（一星/二星/三星/四角星芒）、**徽章**（圆点/圆环/双环/钻石），爆款统一为红色跳动火焰
+- 高级设置页（弹窗点「高级设置」）：实时预览 5 档效果；3 套分级图标模板任选；24 色调色板选主色；自定义 4 个分级阈值（需严格递增）；每档单独配色或跟随主色；开关「显示互动率」——在浏览量后追加（回复+转帖+喜欢+收藏）÷ 浏览 的百分比
 - 数据导出：弹窗或设置页一键把当前页帖子的链接、作者、浏览量、回复、转帖、喜欢、收藏、互动率导出为 CSV（带 BOM，Excel 直接打开）
 - 在扩展弹窗中可开关插件、切换数字格式与动效，并查看当前页面的诊断信息；弹窗底部附作者 X（Twitter）：[@gpsma2025](https://x.com/gpsma2025)
 - 界面支持中文 / English，跟随浏览器语言自动切换（`_locales/zh_CN`、`_locales/en`）
@@ -89,8 +89,8 @@ Author on X (Twitter): [@gpsma2025](https://x.com/gpsma2025)
 - Number format options: Auto (follow page language) / Exact (`1,234`) / Compact (`1.2万`, `1.2K`)
 - View counts are highlighted in a vivid color of your choice — preset swatches plus a custom color picker in the popup, and a 24-color palette plus custom picker on the advanced settings page (default X blue `#1d9bf0`)
 - Count animation options: Bounce / Pulse / Pop in / Off (default Bounce; disabled automatically when the OS asks for reduced motion)
-- Tiered view icons: 5 tiers based on the raw view count — Normal (< 1,000, single bar) / Rising (≥ 1,000, two bars) / Hot (≥ 10K, three bars) / Trending (≥ 100K, rising arrow) / Viral (≥ 1M, red burning flame that keeps flickering); can be turned off in the popup
-- Advanced settings page (popup → “More settings”): live preview of all 5 tiers; 24-color palette for the main color; customize the 4 thresholds (must strictly increase); per-tier colors or follow the main color; optional engagement rate appended after the count — (replies + reposts + likes + bookmarks) ÷ views
+- Tiered view icons: 5 tiers based on the raw view count — Normal / Rising / Hot / Trending / Viral (≥ 1M, red burning flame that keeps flickering); can be turned off. Three icon templates to choose from on the settings page: **Signal bars** (1 bar / 2 bars / 3 bars / rising arrow), **Stars** (1 star / 2 stars / 3 stars / four-point sparkle) and **Badge** (dot / ring / double ring / diamond) — the viral tier is always the red bouncing flame
+- Advanced settings page (popup → “More settings”): live preview of all 5 tiers; 3 tier-icon templates to pick from; 24-color palette for the main color; customize the 4 thresholds (must strictly increase); per-tier colors or follow the main color; optional engagement rate appended after the count — (replies + reposts + likes + bookmarks) ÷ views
 - Data export: one-click CSV of posts on the current page (URL, author, views, replies, reposts, likes, bookmarks, engagement), UTF-8 BOM ready for Excel
 - Popup with on/off toggle, format and animation selectors and live diagnostics for the current page; the popup footer links to the author on X: [@gpsma2025](https://x.com/gpsma2025)
 - UI in Chinese / English, automatically following the browser language (`_locales/zh_CN`, `_locales/en`)

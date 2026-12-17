@@ -7,6 +7,7 @@ const DEFAULTS = {
   thresholds: [1000, 10000, 100000, 1000000],
   tierColors: ['', '', '', '', '#ff2e1a'],
   engagement: false,
+  tierIconSet: 'signal',
 };
 const DEFAULT_COLOR = '#1d9bf0';
 const ANIMS = ['none', 'bounce', 'pulse', 'pop'];

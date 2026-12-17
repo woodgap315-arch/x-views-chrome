@@ -11,6 +11,7 @@
     thresholds: [1000, 10000, 100000, 1000000],
     tierColors: ['', '', '', '', '#ff2e1a'],
     engagement: false,
+    tierIconSet: 'signal',
   };
   const DEFAULT_COLOR = '#1d9bf0';
   const DEFAULT_THRESHOLDS = [1000, 10000, 100000, 1000000];
@@ -23,14 +24,52 @@
     '#ff7a00', '#fb923c', '#f59e0b', '#ffd400', '#facc15', '#a3e635', '#00ba7c', '#94a3b8',
   ];
 
-  // 与 content.js 保持一致的分级图标
-  const ICONS = [
-    '<rect x="8.5" y="10.5" width="7" height="10.5" rx="1.8"></rect>',
-    '<rect x="5" y="12.5" width="6" height="8.5" rx="1.6"></rect><rect x="13" y="6.5" width="6" height="14.5" rx="1.6"></rect>',
-    '<rect x="3.5" y="13" width="4.6" height="8" rx="1.3"></rect><rect x="9.7" y="8.6" width="4.6" height="12.4" rx="1.3"></rect><rect x="15.9" y="3.8" width="4.6" height="17.2" rx="1.3"></rect>',
-    '<path d="M3.5 16.8 9.2 11.2l4 3.6 6.6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.8 7.4h5.6V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>',
-    '<path d="M12.4 2.3c.5 2.7 2.2 4.6 3.7 6.2 1.7 1.8 3.1 3.7 3.1 6.2A7.2 7.2 0 0 1 12 21.9a7.2 7.2 0 0 1-7.2-7.2c0-2.4 1.2-4.4 2.8-5.9.4 1.5 1.2 2.5 2.3 3-.7-3.4.1-6.9 1.5-9.5z"></path><path fill="#ffc531" d="M12 20a3.2 3.2 0 0 0 3.3-3.3c0-1.7-1.2-2.8-2-4.2-.9 1-2.6 1.5-3.4 2.8-.4.7-.6 1.4-.6 2A3.2 3.2 0 0 0 12 20z"></path>',
-  ];
+  // 与 content.js 保持一致的分级图标（3 套模板：signal 信号柱 / star 星芒 / badge 徽章）
+  const FLAME_ICON =
+    '<path d="M12.4 2.3c.5 2.7 2.2 4.6 3.7 6.2 1.7 1.8 3.1 3.7 3.1 6.2A7.2 7.2 0 0 1 12 21.9a7.2 7.2 0 0 1-7.2-7.2c0-2.4 1.2-4.4 2.8-5.9.4 1.5 1.2 2.5 2.3 3-.7-3.4.1-6.9 1.5-9.5z"></path>' +
+    '<path fill="#ffc531" d="M12 20a3.2 3.2 0 0 0 3.3-3.3c0-1.7-1.2-2.8-2-4.2-.9 1-2.6 1.5-3.4 2.8-.4.7-.6 1.4-.6 2A3.2 3.2 0 0 0 12 20z"></path>';
+  const STAR_PATH =
+    'M12 2.2l3 6.2 6.8.9-5 4.8 1.2 6.8L12 17.6l-6 3.3 1.2-6.8-5-4.8 6.8-.9z';
+  function starAt(cx, cy, s) {
+    return (
+      '<path transform="translate(' +
+      (cx - 12 * s).toFixed(2) +
+      ' ' +
+      (cy - 12 * s).toFixed(2) +
+      ') scale(' +
+      s +
+      ')" d="' +
+      STAR_PATH +
+      '"></path>'
+    );
+  }
+  const ICON_SETS = {
+    signal: [
+      '<rect x="8.5" y="10.5" width="7" height="10.5" rx="1.8"></rect>',
+      '<rect x="5" y="12.5" width="6" height="8.5" rx="1.6"></rect><rect x="13" y="6.5" width="6" height="14.5" rx="1.6"></rect>',
+      '<rect x="3.5" y="13" width="4.6" height="8" rx="1.3"></rect><rect x="9.7" y="8.6" width="4.6" height="12.4" rx="1.3"></rect><rect x="15.9" y="3.8" width="4.6" height="17.2" rx="1.3"></rect>',
+      '<path d="M3.5 16.8 9.2 11.2l4 3.6 6.6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.8 7.4h5.6V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>',
+      FLAME_ICON,
+    ],
+    star: [
+      STAR_PATH,
+      starAt(6.5, 12, 0.62) + starAt(17.5, 12, 0.62),
+      starAt(4.9, 12, 0.48) + starAt(12, 12, 0.48) + starAt(19.1, 12, 0.48),
+      '<path d="M12 2c.7 5.6 4.4 9.3 10 10-5.6.7-9.3 4.4-10 10-.7-5.6-4.4-9.3-10-10 5.6-.7 9.3-4.4 10-10z"></path><circle cx="19.6" cy="4.6" r="1.5"></circle>',
+      FLAME_ICON,
+    ],
+    badge: [
+      '<circle cx="12" cy="12" r="3.4"></circle>',
+      '<circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="2.4"></circle>',
+      '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"></circle><circle cx="12" cy="12" r="4.2"></circle>',
+      '<path d="M7.4 3.2h9.2l4.8 6.4L12 21.4 2.6 9.6z"></path><path d="M2.6 9.6h18.8M9.2 9.6 12 21.4l2.8-11.8M7.4 3.2l1.8 6.4M16.6 3.2l-1.8 6.4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.1" stroke-linejoin="round"></path>',
+      FLAME_ICON,
+    ],
+  };
+  const ICON_SET_KEYS = ['signal', 'star', 'badge'];
+  function normIconSet(s) {
+    return ICON_SET_KEYS.indexOf(s) !== -1 ? s : 'signal';
+  }
 
   function uiLang() {
     try {
@@ -63,6 +102,13 @@
         engDesc: '在浏览量后追加互动率 =（回复 + 转帖 + 喜欢 + 收藏）÷ 浏览量，悬停可看明细',
         tierTitle: '分级图标与阈值',
         tierDesc: '阈值按原始浏览量整数判断，必须严格递增；关闭开关即恢复单一柱状图。',
+        tplLabel: '图标模板',
+        tplDesc: '3 套风格任选其一，爆款统一为红色跳动火焰；点选即时生效',
+        templates: {
+          signal: { name: '信号柱', desc: '单柱 → 双柱 → 三柱 → 上升箭头' },
+          star: { name: '星芒', desc: '一星 → 二星 → 三星 → 四角星芒' },
+          badge: { name: '徽章', desc: '圆点 → 圆环 → 双环 → 钻石' },
+        },
         thStart: '≥ 起点',
         thUnit: '起',
         followMain: '跟随主色',
@@ -75,7 +121,7 @@
         exporting: '正在导出…',
         exportEmpty: '当前标签页不是 X 页面，或页面里还没有可导出的浏览量数据',
         exportDone: '已导出 $1 条，请查看浏览器下载',
-        foot: 'X Views Badge v2.0.0 · 设置即时生效 · 作者 X：',
+        foot: 'X Views Badge v2.2.0 · 设置即时生效 · 作者 X：',
       }
     : {
         docTitle: 'X Views Badge · Settings',
@@ -98,6 +144,13 @@
         engDesc: 'Appends engagement rate = (replies + reposts + likes + bookmarks) ÷ views; hover for details',
         tierTitle: 'Tier icons & thresholds',
         tierDesc: 'Thresholds are checked against the raw view count and must strictly increase; turn off to restore the single bar icon.',
+        tplLabel: 'Icon template',
+        tplDesc: 'Pick one of three styles — the viral tier is always the red bouncing flame; applies instantly',
+        templates: {
+          signal: { name: 'Signal bars', desc: '1 bar → 2 bars → 3 bars → rising arrow' },
+          star: { name: 'Stars', desc: '1 star → 2 stars → 3 stars → sparkle' },
+          badge: { name: 'Badge', desc: 'Dot → ring → double ring → diamond' },
+        },
         thStart: '≥ start',
         thUnit: 'views',
         followMain: 'Follow main',
@@ -110,7 +163,7 @@
         exporting: 'Exporting…',
         exportEmpty: 'The active tab is not an X page, or has no parsed view data yet',
         exportDone: 'Exported $1 rows — check your downloads',
-        foot: 'X Views Badge v2.0.0 · Settings apply instantly · Author on X: ',
+        foot: 'X Views Badge v2.2.0 · Settings apply instantly · Author on X: ',
       };
 
   const state = JSON.parse(JSON.stringify(DEFAULTS));
@@ -139,6 +192,9 @@
     engName: $('tEngName'),
     engDesc: $('tEngDesc'),
     optEng: $('optEng'),
+    tplLabel: $('tplLabel'),
+    tplDesc: $('tplDesc'),
+    templateGrid: $('templateGrid'),
     tierTitle: $('tTierTitle'),
     tierDesc: $('tTierDesc'),
     optTiers: $('optTiers'),
@@ -187,6 +243,7 @@
       thresholds: normThresholds(v.thresholds),
       tierColors: normTierColors(v.tierColors),
       engagement: !!v.engagement,
+      tierIconSet: normIconSet(v.tierIconSet),
     };
   }
 
@@ -256,6 +313,8 @@
     el.engDesc.textContent = L.engDesc;
     el.tierTitle.textContent = L.tierTitle;
     el.tierDesc.textContent = L.tierDesc;
+    el.tplLabel.textContent = L.tplLabel;
+    el.tplDesc.textContent = L.tplDesc;
     el.btnResetTiers.textContent = L.resetBtn;
     el.dataTitle.textContent = L.dataTitle;
     el.dataDesc.textContent = L.dataDesc;
@@ -319,10 +378,61 @@
     if (picker && document.activeElement !== picker) picker.value = state.color;
   }
 
+  // ---------- 图标模板选择 ----------
+  function buildTemplates() {
+    el.templateGrid.innerHTML = '';
+    ICON_SET_KEYS.forEach((key) => {
+      const t = L.templates[key];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tpl-card';
+      btn.dataset.set = key;
+      btn.setAttribute('aria-pressed', 'false');
+      const icons = document.createElement('div');
+      icons.className = 'tpl-icons';
+      for (let i = 0; i < 5; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'tpl-ico';
+        sp.dataset.tier = String(i);
+        sp.innerHTML = buildIconSvg(i, key);
+        icons.appendChild(sp);
+      }
+      const nm = document.createElement('div');
+      nm.className = 'tpl-name';
+      nm.textContent = t.name;
+      const ds = document.createElement('div');
+      ds.className = 'tpl-desc';
+      ds.textContent = t.desc;
+      btn.appendChild(icons);
+      btn.appendChild(nm);
+      btn.appendChild(ds);
+      btn.addEventListener('click', () => {
+        if (!state.tiers) return;
+        state.tierIconSet = key;
+        save({ tierIconSet: key });
+        renderAll();
+      });
+      el.templateGrid.appendChild(btn);
+    });
+  }
+
+  function syncTemplates() {
+    el.templateGrid.classList.toggle('disabled', !state.tiers);
+    Array.from(el.templateGrid.querySelectorAll('.tpl-card')).forEach((card) => {
+      const active = card.dataset.set === state.tierIconSet;
+      card.classList.toggle('active', active);
+      card.setAttribute('aria-pressed', active ? 'true' : 'false');
+      Array.from(card.querySelectorAll('.tpl-ico')).forEach((sp, i) => {
+        sp.style.color = tierEffectiveColor(i);
+      });
+    });
+  }
+
   // ---------- 实时预览 ----------
-  function buildIconSvg(i) {
+  function buildIconSvg(i, setKey) {
+    const set = ICON_SETS[setKey || state.tierIconSet] || ICON_SETS.signal;
     return (
-      '<svg class="xviews-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICONS[i] + '</svg>'
+      '<svg class="xviews-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + set[i] + '</svg>'
     );
   }
 
@@ -506,8 +616,13 @@
         icoItem.dataset.anim = state.anim;
         icoItem.style.color = state.color;
         const svg = icoItem.querySelector('.xviews-icon');
-        const tc = tierEffectiveColor(i);
-        if (svg) svg.style.color = tc.toLowerCase() !== state.color.toLowerCase() ? tc : '';
+        if (svg) {
+          const want = buildIconSvg(i);
+          if (svg.outerHTML !== want) svg.outerHTML = want;
+          const svgNow = icoItem.querySelector('.xviews-icon');
+          const tc = tierEffectiveColor(i);
+          if (svgNow) svgNow.style.color = tc.toLowerCase() !== state.color.toLowerCase() ? tc : '';
+        }
       }
       const inp = $('th' + i);
       if (i >= 1 && inp && !skipInputs && document.activeElement !== inp) inp.value = String(state.thresholds[i - 1]);
@@ -529,6 +644,7 @@
     el.optEng.checked = state.engagement;
     el.optTiers.checked = state.tiers;
     syncSwatches();
+    syncTemplates();
     syncTierRows();
     renderPreview();
   }
@@ -626,6 +742,7 @@
   // ---------- 初始化 ----------
   applyText();
   buildSwatches();
+  buildTemplates();
   buildTierRows();
   try {
     chrome.storage.sync.get(DEFAULTS, (v) => {

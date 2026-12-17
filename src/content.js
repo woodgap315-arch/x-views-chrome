@@ -17,6 +17,7 @@
     thresholds: [1000, 10000, 100000, 1000000],
     tierColors: ['', '', '', '', '#ff2e1a'],
     engagement: false,
+    tierIconSet: 'signal',
   };
   const DEFAULTS = {
     enabled: true,
@@ -27,6 +28,7 @@
     thresholds: [1000, 10000, 100000, 1000000],
     tierColors: ['', '', '', '', '#ff2e1a'],
     engagement: false,
+    tierIconSet: 'signal',
   };
   const DEFAULT_COLOR = '#1d9bf0';
   const DEFAULT_THRESHOLDS = [1000, 10000, 100000, 1000000];
@@ -69,21 +71,70 @@
     '<path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"></path>';
 
   // ---------- 浏览量分级图标 ----------
-  // 5 档：普通(1 柱) → 起量(2 柱) → 热门(3 柱) → 飙升(上升箭头) → 爆款(火焰)
+  // 5 档：普通 → 起量 → 热门 → 飙升 → 爆款（火焰）
   // 阈值按原始浏览量数字判定，与显示格式和页面语言无关
-  const TIER_ICONS = [
-    // LV.0 普通：一根矮柱
-    '<rect x="8.5" y="10.5" width="7" height="10.5" rx="1.8"></rect>',
-    // LV.1 起量：两根柱子
-    '<rect x="5" y="12.5" width="6" height="8.5" rx="1.6"></rect><rect x="13" y="6.5" width="6" height="14.5" rx="1.6"></rect>',
-    // LV.2 热门：三根柱子
-    '<rect x="3.5" y="13" width="4.6" height="8" rx="1.3"></rect><rect x="9.7" y="8.6" width="4.6" height="12.4" rx="1.3"></rect><rect x="15.9" y="3.8" width="4.6" height="17.2" rx="1.3"></rect>',
-    // LV.3 飙升：上升折线箭头
-    '<path d="M3.5 16.8 9.2 11.2l4 3.6 6.6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.8 7.4h5.6V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>',
-    // LV.4 爆款：燃烧的火焰（红色外焰 + 橙黄色内焰，配合样式里的持续跳动动画）
+  // 提供 3 套图标模板，可在设置页选择（settings.tierIconSet）：
+  //   signal 信号柱（默认）：单柱 / 双柱 / 三柱 / 上升折线箭头 / 火焰
+  //   star   星芒：一星 / 二星 / 三星 / 四角星芒 / 火焰
+  //   badge  徽章：圆点 / 圆环 / 双环靶心 / 钻石 / 火焰
+
+  // LV.4 爆款：燃烧的火焰（红色外焰 + 橙黄色内焰，配合样式里的持续跳动动画），三套模板共用
+  const FLAME_ICON =
     '<path d="M12.4 2.3c.5 2.7 2.2 4.6 3.7 6.2 1.7 1.8 3.1 3.7 3.1 6.2A7.2 7.2 0 0 1 12 21.9a7.2 7.2 0 0 1-7.2-7.2c0-2.4 1.2-4.4 2.8-5.9.4 1.5 1.2 2.5 2.3 3-.7-3.4.1-6.9 1.5-9.5z"></path>' +
-    '<path fill="#ffc531" d="M12 20a3.2 3.2 0 0 0 3.3-3.3c0-1.7-1.2-2.8-2-4.2-.9 1-2.6 1.5-3.4 2.8-.4.7-.6 1.4-.6 2A3.2 3.2 0 0 0 12 20z"></path>',
-  ];
+    '<path fill="#ffc531" d="M12 20a3.2 3.2 0 0 0 3.3-3.3c0-1.7-1.2-2.8-2-4.2-.9 1-2.6 1.5-3.4 2.8-.4.7-.6 1.4-.6 2A3.2 3.2 0 0 0 12 20z"></path>';
+
+  // 五角星基础路径（用于星芒模板的单颗 / 两颗 / 三颗组合）
+  const STAR_PATH =
+    'M12 2.2l3 6.2 6.8.9-5 4.8 1.2 6.8L12 17.6l-6 3.3 1.2-6.8-5-4.8 6.8-.9z';
+  function starAt(cx, cy, s) {
+    return (
+      '<path transform="translate(' +
+      (cx - 12 * s).toFixed(2) +
+      ' ' +
+      (cy - 12 * s).toFixed(2) +
+      ') scale(' +
+      s +
+      ')" d="' +
+      STAR_PATH +
+      '"></path>'
+    );
+  }
+
+  const ICON_SETS = {
+    // 模板 A：信号柱
+    signal: [
+      '<rect x="8.5" y="10.5" width="7" height="10.5" rx="1.8"></rect>',
+      '<rect x="5" y="12.5" width="6" height="8.5" rx="1.6"></rect><rect x="13" y="6.5" width="6" height="14.5" rx="1.6"></rect>',
+      '<rect x="3.5" y="13" width="4.6" height="8" rx="1.3"></rect><rect x="9.7" y="8.6" width="4.6" height="12.4" rx="1.3"></rect><rect x="15.9" y="3.8" width="4.6" height="17.2" rx="1.3"></rect>',
+      '<path d="M3.5 16.8 9.2 11.2l4 3.6 6.6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.8 7.4h5.6V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>',
+      FLAME_ICON,
+    ],
+    // 模板 B：星芒
+    star: [
+      STAR_PATH,
+      starAt(6.5, 12, 0.62) + starAt(17.5, 12, 0.62),
+      starAt(4.9, 12, 0.48) + starAt(12, 12, 0.48) + starAt(19.1, 12, 0.48),
+      '<path d="M12 2c.7 5.6 4.4 9.3 10 10-5.6.7-9.3 4.4-10 10-.7-5.6-4.4-9.3-10-10 5.6-.7 9.3-4.4 10-10z"></path><circle cx="19.6" cy="4.6" r="1.5"></circle>',
+      FLAME_ICON,
+    ],
+    // 模板 C：徽章
+    badge: [
+      '<circle cx="12" cy="12" r="3.4"></circle>',
+      '<circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="2.4"></circle>',
+      '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"></circle><circle cx="12" cy="12" r="4.2"></circle>',
+      '<path d="M7.4 3.2h9.2l4.8 6.4L12 21.4 2.6 9.6z"></path><path d="M2.6 9.6h18.8M9.2 9.6 12 21.4l2.8-11.8M7.4 3.2l1.8 6.4M16.6 3.2l-1.8 6.4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.1" stroke-linejoin="round"></path>',
+      FLAME_ICON,
+    ],
+  };
+  const ICON_SET_KEYS = ['signal', 'star', 'badge'];
+
+  function normIconSet(s) {
+    return ICON_SET_KEYS.indexOf(s) !== -1 ? s : 'signal';
+  }
+
+  function currentIconSet() {
+    return ICON_SETS[normIconSet(settings.tierIconSet)];
+  }
 
   const TIERS = [
     { zh: '普通', en: 'Normal' },
@@ -156,7 +207,7 @@
 
   // 根据设置与档位返回 <svg> 内部内容
   function iconInner(tierIdx) {
-    if (settings.tiers) return TIER_ICONS[tierIdx];
+    if (settings.tiers) return currentIconSet()[tierIdx];
     // 关闭分级图标时沿用原版单一柱状图（优先复用 X 页面里的雪碧图）
     if (document.getElementById('icon-bar-chart')) return '<use href="#icon-bar-chart"></use>';
     return FALLBACK_ICON_PATHS;
@@ -454,7 +505,7 @@
           isZh() ? 'zh' : 'en',
           color,
           anim,
-          tiered ? 't' + tierIdx + ':' + tColor : 'plain',
+          tiered ? 't' + normIconSet(settings.tierIconSet) + ':' + tierIdx + ':' + tColor : 'plain',
           showEng ? 'e:' + engText : 'e:off',
         ].join('|');
       if (item.dataset.sig !== sig) {

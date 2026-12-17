@@ -389,6 +389,115 @@ input[type="color"] {
   transform: translateX(20px);
 }
 
+/* ---------- 图标模板选择 ---------- */
+.tpl-head {
+  margin: 4px 0 10px;
+}
+
+.tpl-head .s-name {
+  margin-bottom: 2px;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+  transition: opacity 0.2s;
+}
+
+.template-grid.disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.tpl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 10px 11px;
+  border-radius: 14px;
+  border: 1px solid #232a33;
+  background: #0b0e12;
+  color: #e7e9ea;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+
+.tpl-card:hover {
+  border-color: rgba(29, 155, 240, 0.45);
+  transform: translateY(-1px);
+}
+
+.tpl-card.active {
+  border-color: #1d9bf0;
+  background: linear-gradient(160deg, rgba(29, 155, 240, 0.16), rgba(11, 14, 18, 0.9));
+  box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.16), 0 10px 26px rgba(29, 155, 240, 0.18);
+}
+
+.tpl-card.active::after {
+  content: "✓";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1d9bf0;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tpl-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+}
+
+.tpl-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: #1d9bf0;
+}
+
+.tpl-ico svg {
+  width: 21px;
+  height: 21px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.tpl-ico[data-tier="4"] svg {
+  color: #ff2e1a;
+  transform-origin: center bottom;
+  animation: xviews-fire 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 0 2.5px currentColor);
+}
+
+.tpl-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.tpl-desc {
+  font-size: 11px;
+  color: #8b949e;
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* ---------- 分级列表 ---------- */
 .tier-list {
   display: flex;
@@ -607,6 +716,9 @@ input[type="color"] {
   }
   .preview-stage {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .template-grid {
+    grid-template-columns: 1fr;
   }
   .tier-row {
     grid-template-columns: 48px 1fr;
