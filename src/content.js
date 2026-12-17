@@ -8,12 +8,17 @@
 
   const SOURCE = 'x-views';
   const views = new Map(); // tweetId -> count(number)
-  const settings = { enabled: true, format: 'auto', color: '#1d9bf0' };
-  const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0' };
+  const settings = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce' };
+  const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce' };
   const DEFAULT_COLOR = '#1d9bf0';
+  const ANIMS = ['none', 'bounce', 'pulse', 'pop'];
 
   function normColor(c) {
     return /^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : DEFAULT_COLOR;
+  }
+
+  function normAnim(a) {
+    return ANIMS.indexOf(a) !== -1 ? a : 'bounce';
   }
   const ARTICLES_SEL = 'article, [role="article"], [data-testid="tweet"]';
 
@@ -275,11 +280,21 @@
       }
 
       const color = normColor(settings.color);
+      const anim = normAnim(settings.anim);
       const sig =
-        String(count) + '|' + (settings.format || 'auto') + '|' + (isZh() ? 'zh' : 'en') + '|' + color;
+        String(count) +
+        '|' +
+        (settings.format || 'auto') +
+        '|' +
+        (isZh() ? 'zh' : 'en') +
+        '|' +
+        color +
+        '|' +
+        anim;
       if (item.dataset.sig !== sig) {
         item.dataset.sig = sig;
         item.style.color = color;
+        item.dataset.anim = anim;
         item.querySelector('.xviews-num').textContent = formatCount(count);
         const tip = fullText(count);
         item.setAttribute('title', tip);

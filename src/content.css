@@ -38,9 +38,76 @@
   text-overflow: ellipsis;
 }
 
-/* 浅色主题下 X 的次要文字颜色 */
+/* 浅色主题下 X 的次要文字颜色（可被插件设置的内联颜色覆盖） */
 @media (prefers-color-scheme: light) {
   .xviews-item {
     color: rgb(83, 100, 113);
+  }
+}
+
+/* ---------- 数字动效 ---------- */
+
+/* 跳跃：数字轻轻往上蹦 */
+@keyframes xviews-bounce {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  18% {
+    transform: translateY(-5px);
+  }
+  36% {
+    transform: translateY(-1.5px);
+  }
+}
+
+.xviews-item[data-anim="bounce"] .xviews-num {
+  display: inline-block;
+  animation: xviews-bounce 1.7s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+  transform-origin: center bottom;
+}
+
+/* 闪烁：明暗呼吸 */
+@keyframes xviews-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.xviews-item[data-anim="pulse"] .xviews-num {
+  animation: xviews-pulse 1.6s ease-in-out infinite;
+}
+
+/* 弹入：出现时带一点 Q 弹 */
+@keyframes xviews-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.xviews-item[data-anim="pop"] .xviews-num {
+  display: inline-block;
+  animation: xviews-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 1;
+  transform-origin: center bottom;
+}
+
+/* 系统开启“减少动态效果”时自动关闭动画 */
+@media (prefers-reduced-motion: reduce) {
+  .xviews-item .xviews-num {
+    animation: none !important;
   }
 }
