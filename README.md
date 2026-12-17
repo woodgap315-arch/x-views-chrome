@@ -14,8 +14,8 @@
 - 数字格式可选：自动跟随页面语言 / 完整数字（1,234）/ 缩写（1.2万、1.2K）
 - 浏览量用醒目颜色标出，颜色可在弹窗里自选（预设色点 + 自定义取色器）；高级设置页提供 24 色调色板 + 自定义取色（默认 X 蓝 `#1d9bf0`）
 - 数字动效可选：跳跃 / 闪烁 / 弹入 / 关闭（默认跳跃，系统开启“减少动态效果”时自动不动）
-- 浏览量分级图标：按原始浏览量换用 5 档图标——普通 / 起量 / 热门 / 飙升 / 爆款（≥ 100 万，红色持续跳动），可关闭；内置 4 套图标模板（设置页可选）：**信号柱**（单柱/双柱/三柱/上升箭头/火焰）、**星芒**（一星/二星/三星/四角星芒/流星）、**徽章**（圆点/圆环/双环/钻石/王冠）、**小恶魔**（小角头/圆脸双角/坏笑恶魔脸/三叉戟/恶魔头）——每套的爆款图标各不相同，统一红色跳动
-- 高级设置页（弹窗点「高级设置」）：实时预览 5 档效果；4 套分级图标模板任选；24 色调色板选主色；自定义 4 个分级阈值（需严格递增）；每档单独配色或跟随主色；开关「显示互动率」——在浏览量后追加（回复+转帖+喜欢+收藏）÷ 浏览 的百分比
+- 浏览量分级图标：按原始浏览量换用 5 档图标——普通 / 起量 / 热门 / 飙升 / 爆款（≥ 100 万，红色持续跳动），可关闭；内置 5 套图标模板（设置页可选）：**信号柱**（单柱/双柱/三柱/上升箭头/火焰）、**星芒**（一星/二星/三星/四角星芒/流星）、**徽章**（圆点/圆环/双环/钻石/王冠）、**小恶魔**（小角头/圆脸双角/坏笑恶魔脸/三叉戟/恶魔头）、**数字小人**（站立/挥手/蹦迪/侧踢/狂欢）——每套的爆款图标各不相同，统一红色跳动；数字小人每一档还有不同的跳舞动画（站立呼吸、挥手摇摆、蹦迪起跳、侧踢倾身、爆款狂欢摇摆）
+- 高级设置页（弹窗点「高级设置」）：实时预览 5 档效果；5 套分级图标模板任选；24 色调色板选主色；自定义 4 个分级阈值（需严格递增）；每档单独配色或跟随主色；开关「显示互动率」——在浏览量后追加（回复+转帖+喜欢+收藏）÷ 浏览 的百分比
 - 数据导出：弹窗或设置页一键把当前页帖子的链接、作者、浏览量、回复、转帖、喜欢、收藏、互动率导出为 CSV（带 BOM，Excel 直接打开）
 - 在扩展弹窗中可开关插件、切换数字格式与动效，并查看当前页面的诊断信息；弹窗底部附作者 X（Twitter）：[@gpsma2025](https://x.com/gpsma2025)
 - 界面支持中文 / English，跟随浏览器语言自动切换（`_locales/zh_CN`、`_locales/en`）
@@ -89,8 +89,8 @@ Author on X (Twitter): [@gpsma2025](https://x.com/gpsma2025)
 - Number format options: Auto (follow page language) / Exact (`1,234`) / Compact (`1.2万`, `1.2K`)
 - View counts are highlighted in a vivid color of your choice — preset swatches plus a custom color picker in the popup, and a 24-color palette plus custom picker on the advanced settings page (default X blue `#1d9bf0`)
 - Count animation options: Bounce / Pulse / Pop in / Off (default Bounce; disabled automatically when the OS asks for reduced motion)
-- Tiered view icons: 5 tiers based on the raw view count — Normal / Rising / Hot / Trending / Viral (≥ 1M, red and bouncing); can be turned off. Four icon templates to choose from on the settings page: **Signal bars** (1 bar / 2 bars / 3 bars / rising arrow / flame), **Stars** (1 star / 2 stars / 3 stars / sparkle / meteor), **Badge** (dot / ring / double ring / diamond / crown) and **Little devil** (horned dot / horned face / grinning devil / trident / devil head) — every template has its own viral icon, always red and bouncing
-- Advanced settings page (popup → “More settings”): live preview of all 5 tiers; 4 tier-icon templates to pick from; 24-color palette for the main color; customize the 4 thresholds (must strictly increase); per-tier colors or follow the main color; optional engagement rate appended after the count — (replies + reposts + likes + bookmarks) ÷ views
+- Tiered view icons: 5 tiers based on the raw view count — Normal / Rising / Hot / Trending / Viral (≥ 1M, red and bouncing); can be turned off. Five icon templates to choose from on the settings page: **Signal bars** (1 bar / 2 bars / 3 bars / rising arrow / flame), **Stars** (1 star / 2 stars / 3 stars / sparkle / meteor), **Badge** (dot / ring / double ring / diamond / crown), **Little devil** (horned dot / horned face / grinning devil / trident / devil head) and **Dancing figures** (stand / wave / bounce / kick / party) — every template has its own viral icon, always red and bouncing; the dancing figures even dance differently at each tier (idle, wave, bounce, kick, party)
+- Advanced settings page (popup → “More settings”): live preview of all 5 tiers; 5 tier-icon templates to pick from; 24-color palette for the main color; customize the 4 thresholds (must strictly increase); per-tier colors or follow the main color; optional engagement rate appended after the count — (replies + reposts + likes + bookmarks) ÷ views
 - Data export: one-click CSV of posts on the current page (URL, author, views, replies, reposts, likes, bookmarks, engagement), UTF-8 BOM ready for Excel
 - Popup with on/off toggle, format and animation selectors and live diagnostics for the current page; the popup footer links to the author on X: [@gpsma2025](https://x.com/gpsma2025)
 - UI in Chinese / English, automatically following the browser language (`_locales/zh_CN`, `_locales/en`)

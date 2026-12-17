@@ -74,8 +74,16 @@
       '<path d="M12 3.4v17.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"></path><path d="M6 4v4.6c0 2.9 2.6 4.8 6 4.8s6-1.9 6-4.8V4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"></path><path d="M12 2.6l1.6 3h-3.2z"></path>',
       '<path d="M6.6 9.4 4.8 2.6l5.2 3.5zM17.4 9.4l1.8-6.8-5.2 3.5z"></path><path fill-rule="evenodd" d="M12 4.2c-4.7 0-8.2 3.4-8.2 7.7 0 4.8 3.6 8.3 8.2 8.3s8.2-3.5 8.2-8.3c0-4.3-3.5-7.7-8.2-7.7zM9.3 12.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM14.7 12.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM8.3 16.1c1.3 2.1 6.1 2.1 7.4 0-.3 2.3-1.9 3.6-3.7 3.6s-3.4-1.3-3.7-3.6z"></path>',
     ],
+    // 数字小人：5 档分别站立 / 挥手 / 蹦迪 / 侧踢 / 狂欢，动画由 content.css 驱动
+    dancer: [
+      '<circle cx="12" cy="5.2" r="2.6"></circle><path d="M12 7.8v6.4M12 9.6 8.6 12.4M12 9.6l3.4 2.8M12 14.2 9 20M12 14.2l3 5.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>',
+      '<circle cx="12" cy="5.2" r="2.6"></circle><path d="M12 7.8v6.2M12 9.8 8.4 13M12 9.8l4.2-3.8M12 14 9.4 20M12 14l3 5.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>',
+      '<circle cx="12" cy="4.8" r="2.6"></circle><path d="M12 7.4v5.6M12 9.2 7.6 5.6M12 9.2l4.4-3.6M12 13l-2.8 6.6M12 13l3.8 1.8-.8 4.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>',
+      '<circle cx="12" cy="4.8" r="2.6"></circle><path d="M12 7.4v5.6M12 9.4 6.6 8.6M12 9.4l5.2-3.4M12 13l-2.6 6.6M12 13l6.4-1.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>',
+      '<circle cx="12" cy="4.9" r="2.6"></circle><path d="M12 7.5v5.2M12 9 6.8 4.4M12 9l5.2-4.6M12 12.7 6.8 19.4M12 12.7l5.2 6.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="3.8" cy="8.6" r="1"></circle><circle cx="20.2" cy="8.6" r="1"></circle><circle cx="12" cy="21.4" r=".9"></circle>',
+    ],
   };
-  const ICON_SET_KEYS = ['signal', 'star', 'badge', 'devil'];
+  const ICON_SET_KEYS = ['signal', 'star', 'badge', 'devil', 'dancer'];
   function normIconSet(s) {
     return ICON_SET_KEYS.indexOf(s) !== -1 ? s : 'signal';
   }
@@ -112,12 +120,13 @@
         tierTitle: '分级图标与阈值',
         tierDesc: '阈值按原始浏览量整数判断，必须严格递增；关闭开关即恢复单一柱状图。',
         tplLabel: '图标模板',
-        tplDesc: '4 套风格任选其一，爆款图标各不相同且统一红色跳动；点选即时生效',
+        tplDesc: '5 套风格任选其一，爆款图标各不相同且统一红色跳动；数字小人各档跳不同的舞',
         templates: {
           signal: { name: '信号柱', desc: '单柱 → 双柱 → 三柱 → 上升箭头 → 火焰' },
           star: { name: '星芒', desc: '一星 → 二星 → 三星 → 四角星芒 → 流星' },
           badge: { name: '徽章', desc: '圆点 → 圆环 → 双环 → 钻石 → 王冠' },
           devil: { name: '小恶魔', desc: '小角头 → 圆脸双角 → 坏笑脸 → 三叉戟 → 恶魔头' },
+          dancer: { name: '数字小人', desc: '站立 → 挥手 → 蹦迪 → 侧踢 → 狂欢' },
         },
         thStart: '≥ 起点',
         thUnit: '起',
@@ -131,7 +140,7 @@
         exporting: '正在导出…',
         exportEmpty: '当前标签页不是 X 页面，或页面里还没有可导出的浏览量数据',
         exportDone: '已导出 $1 条，请查看浏览器下载',
-        foot: 'X Views Badge v2.3.0 · 设置即时生效 · 作者 X：',
+        foot: 'X Views Badge v2.4.0 · 设置即时生效 · 作者 X：',
       }
     : {
         docTitle: 'X Views Badge · Settings',
@@ -155,12 +164,13 @@
         tierTitle: 'Tier icons & thresholds',
         tierDesc: 'Thresholds are checked against the raw view count and must strictly increase; turn off to restore the single bar icon.',
         tplLabel: 'Icon template',
-        tplDesc: 'Pick one of four styles — each has its own viral icon, always red and bouncing; applies instantly',
+        tplDesc: 'Pick one of five styles — each has its own viral icon, always red and bouncing; the little figures dance differently per tier',
         templates: {
           signal: { name: 'Signal bars', desc: '1 bar → 2 bars → 3 bars → rising arrow → flame' },
           star: { name: 'Stars', desc: '1 star → 2 stars → 3 stars → sparkle → meteor' },
           badge: { name: 'Badge', desc: 'Dot → ring → double ring → diamond → crown' },
           devil: { name: 'Little devil', desc: 'Horned dot → horned face → grin → trident → devil' },
+          dancer: { name: 'Dancing figures', desc: 'Stand → wave → bounce → kick → party' },
         },
         thStart: '≥ start',
         thUnit: 'views',
@@ -174,7 +184,7 @@
         exporting: 'Exporting…',
         exportEmpty: 'The active tab is not an X page, or has no parsed view data yet',
         exportDone: 'Exported $1 rows — check your downloads',
-        foot: 'X Views Badge v2.3.0 · Settings apply instantly · Author on X: ',
+        foot: 'X Views Badge v2.4.0 · Settings apply instantly · Author on X: ',
       };
 
   const state = JSON.parse(JSON.stringify(DEFAULTS));
@@ -405,6 +415,7 @@
         const sp = document.createElement('span');
         sp.className = 'tpl-ico';
         sp.dataset.tier = String(i);
+        sp.dataset.iconSet = key;
         sp.innerHTML = buildIconSvg(i, key);
         icons.appendChild(sp);
       }
@@ -467,6 +478,7 @@
       item.className = 'xviews-item';
       item.dataset.anim = state.anim;
       item.dataset.tier = String(i);
+      item.dataset.iconSet = state.tierIconSet;
       item.style.color = state.color;
 
       const inner = document.createElement('span');
@@ -625,6 +637,7 @@
       const icoItem = row.querySelector('.tier-ico .xviews-item');
       if (icoItem) {
         icoItem.dataset.anim = state.anim;
+        icoItem.dataset.iconSet = state.tierIconSet;
         icoItem.style.color = state.color;
         const svg = icoItem.querySelector('.xviews-icon');
         if (svg) {

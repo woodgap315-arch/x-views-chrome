@@ -73,11 +73,12 @@
   // ---------- 浏览量分级图标 ----------
   // 5 档：普通 → 起量 → 热门 → 飙升 → 爆款（火焰）
   // 阈值按原始浏览量数字判定，与显示格式和页面语言无关
-  // 4 套图标模板，可在设置页选择（settings.tierIconSet）：
+  // 5 套图标模板，可在设置页选择（settings.tierIconSet）：
   //   signal 信号柱（默认）：单柱 / 双柱 / 三柱 / 上升折线箭头 / 燃烧火焰
   //   star   星芒：一星 / 二星 / 三星 / 四角星芒 / 流星
   //   badge  徽章：圆点 / 圆环 / 双环靶心 / 钻石 / 王冠
   //   devil  小恶魔：小角头 / 圆脸双角 / 坏笑恶魔脸 / 三叉戟 / 恶魔头
+  //   dancer 数字小人：站立 / 挥手 / 蹦迪 / 侧踢 / 狂欢（各档跳舞动作不同，见 content.css）
   // 每套的 LV.4 爆款图标各不相同，但统一走样式里的红色 + 持续跳动（xviews-fire）
 
   // LV.4 爆款：燃烧的火焰（红色外焰 + 橙黄色内焰，配合样式里的持续跳动动画），三套模板共用
@@ -144,8 +145,22 @@
       // LV.4 爆款：恶魔头（双角 + 镂空眼睛 + 咧嘴坏笑，红色持续跳动）
       '<path d="M6.6 9.4 4.8 2.6l5.2 3.5zM17.4 9.4l1.8-6.8-5.2 3.5z"></path><path fill-rule="evenodd" d="M12 4.2c-4.7 0-8.2 3.4-8.2 7.7 0 4.8 3.6 8.3 8.2 8.3s8.2-3.5 8.2-8.3c0-4.3-3.5-7.7-8.2-7.7zM9.3 12.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM14.7 12.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM8.3 16.1c1.3 2.1 6.1 2.1 7.4 0-.3 2.3-1.9 3.6-3.7 3.6s-3.4-1.3-3.7-3.6z"></path>',
     ],
+    // 模板 E：数字小人（每个档位一个小人姿势，配合 CSS 里各档不同的跳舞动画）
+    // 动画由 content.css 按 [data-icon-set="dancer"] + data-tier 驱动：站立 / 挥手 / 蹦迪 / 侧踢 / 狂欢
+    dancer: [
+      // LV.0 站立：双手自然下垂，轻轻呼吸
+      '<circle cx="12" cy="5.2" r="2.6"></circle><path d="M12 7.8v6.4M12 9.6 8.6 12.4M12 9.6l3.4 2.8M12 14.2 9 20M12 14.2l3 5.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>',
+      // LV.1 挥手：一手下垂一手高举
+      '<circle cx="12" cy="5.2" r="2.6"></circle><path d="M12 7.8v6.2M12 9.8 8.4 13M12 9.8l4.2-3.8M12 14 9.4 20M12 14l3 5.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>',
+      // LV.2 蹦迪：双手举起，单腿弯起
+      '<circle cx="12" cy="4.8" r="2.6"></circle><path d="M12 7.4v5.6M12 9.2 7.6 5.6M12 9.2l4.4-3.6M12 13l-2.8 6.6M12 13l3.8 1.8-.8 4.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>',
+      // LV.3 侧踢：一臂平伸一臂上扬，侧腿踢出
+      '<circle cx="12" cy="4.8" r="2.6"></circle><path d="M12 7.4v5.6M12 9.4 6.6 8.6M12 9.4l5.2-3.4M12 13l-2.6 6.6M12 13l6.4-1.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>',
+      // LV.4 爆款：大字跳狂欢，双手双脚张开 + 周围小灯点（红色 + 高频舞动）
+      '<circle cx="12" cy="4.9" r="2.6"></circle><path d="M12 7.5v5.2M12 9 6.8 4.4M12 9l5.2-4.6M12 12.7 6.8 19.4M12 12.7l5.2 6.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="3.8" cy="8.6" r="1"></circle><circle cx="20.2" cy="8.6" r="1"></circle><circle cx="12" cy="21.4" r=".9"></circle>',
+    ],
   };
-  const ICON_SET_KEYS = ['signal', 'star', 'badge', 'devil'];
+  const ICON_SET_KEYS = ['signal', 'star', 'badge', 'devil', 'dancer'];
 
   function normIconSet(s) {
     return ICON_SET_KEYS.indexOf(s) !== -1 ? s : 'signal';
@@ -532,6 +547,7 @@
         item.style.color = color;
         item.dataset.anim = anim;
         item.dataset.tier = tiered ? String(tierIdx) : '';
+        item.dataset.iconSet = tiered ? normIconSet(settings.tierIconSet) : '';
         const iconEl = item.querySelector('.xviews-icon');
         iconEl.innerHTML = iconInner(tierIdx);
         iconEl.style.color = tColor || '';

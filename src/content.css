@@ -132,6 +132,109 @@
   filter: drop-shadow(0 0 2.5px currentColor);
 }
 
+/* ---------- “数字小人”模板：每个档位跳不同的舞 ---------- */
+
+/* LV.0 站立：轻轻呼吸 */
+@keyframes xviews-dance-idle {
+  0%,
+  100% {
+    transform: scaleY(1) translateY(0);
+  }
+  50% {
+    transform: scaleY(0.96) translateY(0.5px);
+  }
+}
+
+/* LV.1 挥手：左右摇摆挥手 */
+@keyframes xviews-dance-wave {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+/* LV.2 蹦迪：原地起跳 */
+@keyframes xviews-dance-bounce {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  22% {
+    transform: translateY(-4.2px) scale(0.96, 1.06);
+  }
+  38% {
+    transform: translateY(-1.2px) scale(1.02, 0.98);
+  }
+}
+
+/* LV.3 侧踢：左右倾身踢腿 */
+@keyframes xviews-dance-kick {
+  0%,
+  100% {
+    transform: rotate(-11deg) translateY(0);
+  }
+  25% {
+    transform: rotate(13deg) translateY(-1px);
+  }
+  50% {
+    transform: rotate(5deg) translateY(-2px);
+  }
+  75% {
+    transform: rotate(-7deg) translateY(0);
+  }
+}
+
+/* LV.4 爆款狂欢：大幅摇摆 + 蹦起 + 旋转 */
+@keyframes xviews-dance-party {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-12deg) scale(1);
+  }
+  20% {
+    transform: translateY(-3.6px) rotate(14deg) scale(1.08);
+  }
+  40% {
+    transform: translateY(-0.4px) rotate(-15deg) scale(1.03);
+  }
+  60% {
+    transform: translateY(-3.2px) rotate(12deg) scale(1.08);
+  }
+  80% {
+    transform: translateY(0) rotate(-8deg) scale(1);
+  }
+}
+
+.xviews-item[data-icon-set="dancer"] .xviews-icon {
+  transform-origin: center bottom;
+}
+
+.xviews-item[data-icon-set="dancer"][data-tier="0"] .xviews-icon {
+  animation: xviews-dance-idle 2.4s ease-in-out infinite;
+}
+
+.xviews-item[data-icon-set="dancer"][data-tier="1"] .xviews-icon {
+  animation: xviews-dance-wave 1.2s ease-in-out infinite;
+}
+
+.xviews-item[data-icon-set="dancer"][data-tier="2"] .xviews-icon {
+  animation: xviews-dance-bounce 0.8s ease-in-out infinite;
+}
+
+.xviews-item[data-icon-set="dancer"][data-tier="3"] .xviews-icon {
+  animation: xviews-dance-kick 0.6s ease-in-out infinite;
+}
+
+/* 数字小人·爆款：红色狂欢小人 + 光晕（优先级高于通用 [data-tier="4"] 规则） */
+.xviews-item[data-icon-set="dancer"][data-tier="4"] .xviews-icon {
+  color: #ff2e1a;
+  animation: xviews-dance-party 0.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 2.5px currentColor);
+}
+
 /* 互动率小字（可选开启） */
 .xviews-eng {
   margin-inline-start: 5px;

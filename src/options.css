@@ -400,7 +400,7 @@ input[type="color"] {
 
 .template-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
   margin-bottom: 16px;
   transition: opacity 0.2s;
@@ -483,6 +483,31 @@ input[type="color"] {
   transform-origin: center bottom;
   animation: xviews-fire 0.9s ease-in-out infinite;
   filter: drop-shadow(0 0 2.5px currentColor);
+}
+
+/* “数字小人”模板卡片：各档跳不同的舞（keyframes 在 content.css） */
+.tpl-ico[data-icon-set="dancer"] svg {
+  transform-origin: center bottom;
+}
+
+.tpl-ico[data-icon-set="dancer"][data-tier="0"] svg {
+  animation: xviews-dance-idle 2.4s ease-in-out infinite;
+}
+
+.tpl-ico[data-icon-set="dancer"][data-tier="1"] svg {
+  animation: xviews-dance-wave 1.2s ease-in-out infinite;
+}
+
+.tpl-ico[data-icon-set="dancer"][data-tier="2"] svg {
+  animation: xviews-dance-bounce 0.8s ease-in-out infinite;
+}
+
+.tpl-ico[data-icon-set="dancer"][data-tier="3"] svg {
+  animation: xviews-dance-kick 0.6s ease-in-out infinite;
+}
+
+.tpl-card[data-set="dancer"] .tpl-ico[data-tier="4"] svg {
+  animation: xviews-dance-party 0.6s ease-in-out infinite;
 }
 
 .tpl-name {
