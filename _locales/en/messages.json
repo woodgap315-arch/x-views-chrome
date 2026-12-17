@@ -36,5 +36,10 @@
   "diagNoViews": { "message": "no views" },
   "diagUnknown": { "message": "unknown" },
   "tipText": { "message": "Changes apply instantly to open X pages; refresh x.com once after installing or updating." },
-  "authorLink": { "message": "Author on X: @gpsma2025" }
+  "authorLink": { "message": "Author on X: @gpsma2025" },
+  "btnExport": { "message": "Export page CSV" },
+  "btnOptions": { "message": "More settings" },
+  "toastExporting": { "message": "Exporting…" },
+  "toastEmpty": { "message": "No view data to export on this page" },
+  "toastDone": { "message": "Exported $1 rows — check your downloads" }
 }

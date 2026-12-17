@@ -36,5 +36,10 @@
   "diagNoViews": { "message": "不含 views" },
   "diagUnknown": { "message": "未知" },
   "tipText": { "message": "修改后对已打开的 X 页面即时生效；安装或更新插件后需刷新一次 x.com。" },
-  "authorLink": { "message": "作者 X：@gpsma2025" }
+  "authorLink": { "message": "作者 X：@gpsma2025" },
+  "btnExport": { "message": "导出当前页 CSV" },
+  "btnOptions": { "message": "高级设置" },
+  "toastExporting": { "message": "正在导出…" },
+  "toastEmpty": { "message": "当前页没有可导出的浏览量数据" },
+  "toastDone": { "message": "已导出 $1 条，请查看浏览器下载" }
 }

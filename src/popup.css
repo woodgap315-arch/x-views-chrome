@@ -96,6 +96,52 @@ h1 {
   cursor: pointer;
 }
 
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn {
+  flex: 1;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #2f3336;
+  background: #16181c;
+  color: #e7e9ea;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, border-color 0.15s;
+}
+
+.btn:hover {
+  background: #1e2227;
+  border-color: #3d434b;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn.primary {
+  background: #1d9bf0;
+  border-color: #1d9bf0;
+  color: #fff;
+}
+
+.btn.primary:hover {
+  background: #1a8cd8;
+  border-color: #1a8cd8;
+}
+
+.toast {
+  margin: 8px 0 0;
+  min-height: 16px;
+  font-size: 12px;
+  color: #00ba7c;
+}
+
 .diag {
   margin-top: 12px;
   padding: 10px 12px;

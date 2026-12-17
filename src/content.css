@@ -129,7 +129,16 @@
   color: #ff2e1a;
   transform-origin: center bottom;
   animation: xviews-fire 0.9s ease-in-out infinite;
-  filter: drop-shadow(0 0 2.5px rgba(255, 46, 26, 0.55));
+  filter: drop-shadow(0 0 2.5px currentColor);
+}
+
+/* 互动率小字（可选开启） */
+.xviews-eng {
+  margin-inline-start: 5px;
+  font-size: 11px;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 系统开启“减少动态效果”时自动关闭数字动画 */

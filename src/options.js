@@ -1,0 +1,639 @@
+// X 浏览量直显 —— 高级设置页
+(() => {
+  'use strict';
+
+  const DEFAULTS = {
+    enabled: true,
+    format: 'auto',
+    color: '#1d9bf0',
+    anim: 'bounce',
+    tiers: true,
+    thresholds: [1000, 10000, 100000, 1000000],
+    tierColors: ['', '', '', '', '#ff2e1a'],
+    engagement: false,
+  };
+  const DEFAULT_COLOR = '#1d9bf0';
+  const DEFAULT_THRESHOLDS = [1000, 10000, 100000, 1000000];
+  const DEFAULT_TIER_COLORS = ['', '', '', '', '#ff2e1a'];
+  const ANIMS = ['none', 'bounce', 'pulse', 'pop'];
+  const PALETTE = ['#1d9bf0', '#ff7a00', '#00ba7c', '#f91880', '#ffd400', '#c084fc'];
+
+  // 与 content.js 保持一致的分级图标
+  const ICONS = [
+    '<rect x="8.5" y="10.5" width="7" height="10.5" rx="1.8"></rect>',
+    '<rect x="5" y="12.5" width="6" height="8.5" rx="1.6"></rect><rect x="13" y="6.5" width="6" height="14.5" rx="1.6"></rect>',
+    '<rect x="3.5" y="13" width="4.6" height="8" rx="1.3"></rect><rect x="9.7" y="8.6" width="4.6" height="12.4" rx="1.3"></rect><rect x="15.9" y="3.8" width="4.6" height="17.2" rx="1.3"></rect>',
+    '<path d="M3.5 16.8 9.2 11.2l4 3.6 6.6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.8 7.4h5.6V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>',
+    '<path d="M12.4 2.3c.5 2.7 2.2 4.6 3.7 6.2 1.7 1.8 3.1 3.7 3.1 6.2A7.2 7.2 0 0 1 12 21.9a7.2 7.2 0 0 1-7.2-7.2c0-2.4 1.2-4.4 2.8-5.9.4 1.5 1.2 2.5 2.3 3-.7-3.4.1-6.9 1.5-9.5z"></path><path fill="#ffc531" d="M12 20a3.2 3.2 0 0 0 3.3-3.3c0-1.7-1.2-2.8-2-4.2-.9 1-2.6 1.5-3.4 2.8-.4.7-.6 1.4-.6 2A3.2 3.2 0 0 0 12 20z"></path>',
+  ];
+
+  function uiLang() {
+    try {
+      return (chrome.i18n.getUILanguage() || navigator.language || 'zh').toLowerCase();
+    } catch (e) {
+      return 'zh';
+    }
+  }
+  const ZH = uiLang().indexOf('zh') === 0;
+
+  const L = ZH
+    ? {
+        docTitle: 'X Views Badge · 高级设置',
+        title: 'X 浏览量直显 · 高级设置',
+        sub: '自定义分级阈值与配色、动效、互动率，以及导出当前页数据。所有修改即时保存，无需点确认。',
+        previewTitle: '实时预览',
+        previewDesc: '五档图标按你当前的阈值、配色与动效实时呈现（示例数字随阈值自动生成）。',
+        previewPill: '自动保存',
+        tierNames: ['普通', '起量', '热门', '飙升', '爆款'],
+        tierEn: ['Normal', 'Rising', 'Hot', 'Trending', 'Viral'],
+        lookTitle: '外观与动效',
+        lookDesc: '主色作用于浏览数字以及未单独指定颜色的档位图标。',
+        mainColor: '浏览数主色',
+        mainColorDesc: '弹窗里的预设色与自定义取色器与此同步',
+        animName: '数字动效',
+        animDesc: '爆款火焰始终燃烧跳动，不受此项影响',
+        anims: { bounce: '跳跃', pulse: '闪烁', pop: '弹入', none: '关闭' },
+        engName: '显示互动率',
+        engDesc: '在浏览量后追加互动率 =（回复 + 转帖 + 喜欢 + 收藏）÷ 浏览量，悬停可看明细',
+        tierTitle: '分级图标与阈值',
+        tierDesc: '阈值按原始浏览量整数判断，必须严格递增；关闭开关即恢复单一柱状图。',
+        thStart: '≥ 起点',
+        thUnit: '起',
+        followMain: '跟随主色',
+        resetBtn: '恢复默认阈值与配色',
+        saved: '已保存',
+        invalid: '阈值需为整数且逐档递增，暂未保存',
+        dataTitle: '数据导出',
+        dataDesc: '把当前激活标签页里已解析到的帖子导出为 CSV（链接、作者、浏览量、回复、转帖、喜欢、收藏、互动率），可用 Excel 直接打开。',
+        btnExport: '导出当前页 CSV',
+        exporting: '正在导出…',
+        exportEmpty: '当前标签页不是 X 页面，或页面里还没有可导出的浏览量数据',
+        exportDone: '已导出 $1 条，请查看浏览器下载',
+        foot: 'X Views Badge v2.0.0 · 设置即时生效 · 作者 X：',
+      }
+    : {
+        docTitle: 'X Views Badge · Settings',
+        title: 'X Views Badge · Settings',
+        sub: 'Customize tier thresholds and colors, animation, engagement rate and CSV export. Every change is saved instantly.',
+        previewTitle: 'Live preview',
+        previewDesc: 'The five tier icons react to your thresholds, colors and animation in real time (sample numbers follow your thresholds).',
+        previewPill: 'Auto-saved',
+        tierNames: ['Normal', 'Rising', 'Hot', 'Trending', 'Viral'],
+        tierEn: ['普通', '起量', '热门', '飙升', '爆款'],
+        lookTitle: 'Look & motion',
+        lookDesc: 'The main color applies to the count and to any tier that does not set its own color.',
+        mainColor: 'Count color',
+        mainColorDesc: 'Synced with the presets and picker in the popup',
+        animName: 'Count animation',
+        animDesc: 'The viral flame always burns and bounces regardless of this setting',
+        anims: { bounce: 'Bounce', pulse: 'Pulse', pop: 'Pop in', none: 'Off' },
+        engName: 'Show engagement rate',
+        engDesc: 'Appends engagement rate = (replies + reposts + likes + bookmarks) ÷ views; hover for details',
+        tierTitle: 'Tier icons & thresholds',
+        tierDesc: 'Thresholds are checked against the raw view count and must strictly increase; turn off to restore the single bar icon.',
+        thStart: '≥ start',
+        thUnit: 'views',
+        followMain: 'Follow main',
+        resetBtn: 'Reset thresholds & colors',
+        saved: 'Saved',
+        invalid: 'Thresholds must be integers and strictly increasing — not saved yet',
+        dataTitle: 'Data export',
+        dataDesc: 'Export parsed posts from the active tab as CSV (URL, author, views, replies, reposts, likes, bookmarks, engagement), ready for Excel.',
+        btnExport: 'Export page CSV',
+        exporting: 'Exporting…',
+        exportEmpty: 'The active tab is not an X page, or has no parsed view data yet',
+        exportDone: 'Exported $1 rows — check your downloads',
+        foot: 'X Views Badge v2.0.0 · Settings apply instantly · Author on X: ',
+      };
+
+  const state = JSON.parse(JSON.stringify(DEFAULTS));
+  let tierRowsBuilt = false;
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    title: $('tTitle'),
+    sub: $('tSub'),
+    previewTitle: $('tPreviewTitle'),
+    previewDesc: $('tPreviewDesc'),
+    previewPill: $('tPreviewPill'),
+    previewStage: $('previewStage'),
+    lookTitle: $('tLookTitle'),
+    lookDesc: $('tLookDesc'),
+    mainColor: $('tMainColor'),
+    mainColorDesc: $('tMainColorDesc'),
+    swatches: $('swatches'),
+    animName: $('tAnimName'),
+    animDesc: $('tAnimDesc'),
+    optAnim: $('optAnim'),
+    optAnimBounce: $('optAnimBounce'),
+    optAnimPulse: $('optAnimPulse'),
+    optAnimPop: $('optAnimPop'),
+    optAnimNone: $('optAnimNone'),
+    engName: $('tEngName'),
+    engDesc: $('tEngDesc'),
+    optEng: $('optEng'),
+    tierTitle: $('tTierTitle'),
+    tierDesc: $('tTierDesc'),
+    optTiers: $('optTiers'),
+    tierList: $('tierList'),
+    tierStatus: $('tierStatus'),
+    btnResetTiers: $('btnResetTiers'),
+    dataTitle: $('tDataTitle'),
+    dataDesc: $('tDataDesc'),
+    btnExport: $('btnExport'),
+    exportStatus: $('exportStatus'),
+    foot: $('tFoot'),
+  };
+
+  function normColor(c) {
+    return /^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : DEFAULT_COLOR;
+  }
+
+  function normThresholds(arr) {
+    if (Array.isArray(arr) && arr.length === 4) {
+      const nums = arr.map((v) => Math.floor(Number(v)));
+      let ok = nums.every((n) => Number.isFinite(n) && n >= 1);
+      for (let i = 1; ok && i < 4; i++) if (nums[i] <= nums[i - 1]) ok = false;
+      if (ok) return nums;
+    }
+    return DEFAULT_THRESHOLDS.slice();
+  }
+
+  function normTierColors(arr) {
+    const out = DEFAULT_TIER_COLORS.slice();
+    if (Array.isArray(arr)) {
+      for (let i = 0; i < 5; i++) {
+        const v = String(arr[i] || '');
+        out[i] = v === '' ? (i === 4 ? DEFAULT_TIER_COLORS[4] : '') : /^#[0-9a-f]{6}$/i.test(v) ? v : out[i];
+      }
+    }
+    return out;
+  }
+
+  function normalize(v) {
+    return {
+      enabled: v.enabled !== false,
+      format: v.format || 'auto',
+      color: normColor(v.color),
+      anim: ANIMS.indexOf(v.anim) !== -1 ? v.anim : 'bounce',
+      tiers: v.tiers !== false,
+      thresholds: normThresholds(v.thresholds),
+      tierColors: normTierColors(v.tierColors),
+      engagement: !!v.engagement,
+    };
+  }
+
+  function save(patch) {
+    Object.assign(state, patch);
+    try {
+      chrome.storage.sync.set(patch);
+    } catch (e) {
+      /* 忽略 */
+    }
+  }
+
+  function fmtInt(n) {
+    return Number(n).toLocaleString('en-US');
+  }
+
+  // 预览数字格式（与 content.js 的缩写风格一致）
+  function formatSample(n) {
+    if (ZH) {
+      if (n < 10000) return fmtInt(n);
+      const w = n / 10000;
+      return (w >= 100 ? String(Math.round(w)) : (Math.round(w * 10) / 10).toString().replace(/\.0$/, '')) + '万';
+    }
+    if (n < 1000) return String(n);
+    if (n < 1000000) return (Math.round((n / 1000) * 10) / 10).toString().replace(/\.0$/, '') + 'K';
+    if (n < 1000000000) return (Math.round((n / 1000000) * 10) / 10).toString().replace(/\.0$/, '') + 'M';
+    return (Math.round((n / 1000000000) * 10) / 10).toString().replace(/\.0$/, '') + 'B';
+  }
+
+  function tierSamples() {
+    const th = state.thresholds;
+    return [Math.max(0, Math.floor(th[0] / 2)), th[0], th[1], th[2], th[3]];
+  }
+
+  function rangeText(i) {
+    const th = state.thresholds;
+    if (i === 0) return '< ' + fmtInt(th[0]);
+    if (i === 4) return '≥ ' + fmtInt(th[3]);
+    return fmtInt(th[i - 1]) + ' – ' + fmtInt(th[i] - 1);
+  }
+
+  function tierEffectiveColor(i) {
+    const c = state.tierColors[i];
+    if (i === 4) return c || DEFAULT_TIER_COLORS[4];
+    return c || state.color;
+  }
+
+  // ---------- 文案填充 ----------
+  function applyText() {
+    document.title = L.docTitle;
+    el.title.textContent = L.title;
+    el.sub.textContent = L.sub;
+    el.previewTitle.textContent = L.previewTitle;
+    el.previewDesc.textContent = L.previewDesc;
+    el.previewPill.textContent = L.previewPill;
+    el.lookTitle.textContent = L.lookTitle;
+    el.lookDesc.textContent = L.lookDesc;
+    el.mainColor.textContent = L.mainColor;
+    el.mainColorDesc.textContent = L.mainColorDesc;
+    el.animName.textContent = L.animName;
+    el.animDesc.textContent = L.animDesc;
+    el.optAnimBounce.textContent = L.anims.bounce;
+    el.optAnimPulse.textContent = L.anims.pulse;
+    el.optAnimPop.textContent = L.anims.pop;
+    el.optAnimNone.textContent = L.anims.none;
+    el.engName.textContent = L.engName;
+    el.engDesc.textContent = L.engDesc;
+    el.tierTitle.textContent = L.tierTitle;
+    el.tierDesc.textContent = L.tierDesc;
+    el.btnResetTiers.textContent = L.resetBtn;
+    el.dataTitle.textContent = L.dataTitle;
+    el.dataDesc.textContent = L.dataDesc;
+    el.btnExport.textContent = L.btnExport;
+    el.foot.innerHTML = '';
+    el.foot.appendChild(document.createTextNode(L.foot));
+    const a = document.createElement('a');
+    a.href = 'https://x.com/gpsma2025';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = '@gpsma2025';
+    el.foot.appendChild(a);
+  }
+
+  // ---------- 主色色点 ----------
+  function buildSwatches() {
+    el.swatches.innerHTML = '';
+    PALETTE.forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch';
+      b.style.background = c;
+      b.dataset.color = c;
+      b.title = c;
+      b.addEventListener('click', () => {
+        state.color = c;
+        save({ color: c });
+        renderAll();
+      });
+      el.swatches.appendChild(b);
+    });
+    const picker = document.createElement('input');
+    picker.type = 'color';
+    picker.id = 'optColor';
+    picker.value = state.color;
+    picker.title = state.color;
+    picker.addEventListener('input', () => {
+      state.color = normColor(picker.value);
+      save({ color: state.color });
+      renderAll();
+    });
+    el.swatches.appendChild(picker);
+  }
+
+  function syncSwatches() {
+    Array.from(el.swatches.querySelectorAll('.swatch')).forEach((b) => {
+      b.classList.toggle('active', b.dataset.color.toLowerCase() === state.color.toLowerCase());
+    });
+    const picker = $('optColor');
+    if (picker && document.activeElement !== picker) picker.value = state.color;
+  }
+
+  // ---------- 实时预览 ----------
+  function buildIconSvg(i) {
+    return (
+      '<svg class="xviews-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICONS[i] + '</svg>'
+    );
+  }
+
+  function renderPreview() {
+    el.previewStage.innerHTML = '';
+    if (!state.tiers) {
+      const empty = document.createElement('div');
+      empty.className = 'pv-empty';
+      empty.textContent = ZH ? '分级图标已关闭，页面将显示单一柱状图' : 'Tier icons are off — a single bar icon will be shown';
+      el.previewStage.appendChild(empty);
+      return;
+    }
+    const samples = tierSamples();
+    for (let i = 0; i < 5; i++) {
+      const tile = document.createElement('div');
+      tile.className = 'pv-tile';
+      const row = document.createElement('div');
+      row.className = 'pv-row';
+      const item = document.createElement('div');
+      item.setAttribute('data-xviews', '');
+      item.className = 'xviews-item';
+      item.dataset.anim = state.anim;
+      item.dataset.tier = String(i);
+      item.style.color = state.color;
+
+      const inner = document.createElement('span');
+      inner.className = 'xviews-inner';
+      inner.innerHTML = buildIconSvg(i);
+      const svg = inner.querySelector('.xviews-icon');
+      const tc = tierEffectiveColor(i);
+      if (tc && tc.toLowerCase() !== state.color.toLowerCase()) svg.style.color = tc;
+      else svg.style.color = '';
+
+      const num = document.createElement('span');
+      num.className = 'xviews-num';
+      num.textContent = formatSample(samples[i]);
+      inner.appendChild(num);
+
+      if (state.engagement) {
+        const eng = document.createElement('span');
+        eng.className = 'xviews-eng';
+        eng.textContent = (ZH ? '互动 ' : 'ER ') + '4.2%';
+        inner.appendChild(eng);
+      }
+      item.appendChild(inner);
+      row.appendChild(item);
+      tile.appendChild(row);
+
+      const label = document.createElement('div');
+      label.className = 'pv-label';
+      label.textContent = L.tierNames[i];
+      tile.appendChild(label);
+      el.previewStage.appendChild(tile);
+    }
+  }
+
+  // ---------- 分级列表 ----------
+  function buildTierRows() {
+    el.tierList.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const row = document.createElement('div');
+      row.className = 'tier-row';
+      row.dataset.i = String(i);
+
+      const ico = document.createElement('div');
+      ico.className = 'tier-ico';
+      ico.innerHTML =
+        '<div data-xviews class="xviews-item" data-tier="' + i + '"><span class="xviews-inner">' + buildIconSvg(i) + '<span class="xviews-num"></span></span></div>';
+      row.appendChild(ico);
+
+      const name = document.createElement('div');
+      name.className = 'tier-name';
+      name.innerHTML = '<span class="tn-main"></span><small class="tn-range"></small>';
+      row.appendChild(name);
+
+      const th = document.createElement('div');
+      th.className = 'tier-th';
+      if (i === 0) {
+        th.innerHTML = '<span class="unit tn-range"></span>';
+      } else {
+        const lbl = document.createElement('span');
+        lbl.textContent = L.thStart;
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = '1';
+        inp.step = '1';
+        inp.className = 'num-input';
+        inp.id = 'th' + i;
+        inp.addEventListener('input', onThresholdInput);
+        const unit = document.createElement('span');
+        unit.className = 'unit';
+        unit.textContent = L.thUnit;
+        th.appendChild(lbl);
+        th.appendChild(inp);
+        th.appendChild(unit);
+      }
+      row.appendChild(th);
+
+      const col = document.createElement('div');
+      col.className = 'tier-color';
+      if (i < 4) {
+        const fl = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = 'follow' + i;
+        const span = document.createElement('span');
+        span.textContent = L.followMain;
+        fl.appendChild(cb);
+        fl.appendChild(span);
+        col.appendChild(fl);
+        cb.addEventListener('change', () => {
+          state.tierColors[i] = cb.checked ? '' : (state.tierColors[i] || state.color);
+          save({ tierColors: state.tierColors.slice() });
+          syncTierRows();
+          renderPreview();
+        });
+      }
+      const cp = document.createElement('input');
+      cp.type = 'color';
+      cp.id = 'tc' + i;
+      cp.addEventListener('input', () => {
+        state.tierColors[i] = cp.value;
+        save({ tierColors: state.tierColors.slice() });
+        renderPreview();
+        syncTierRows();
+      });
+      col.appendChild(cp);
+      row.appendChild(col);
+
+      el.tierList.appendChild(row);
+    }
+    tierRowsBuilt = true;
+  }
+
+  function onThresholdInput() {
+    const vals = [];
+    let allFilled = true;
+    for (let i = 1; i < 5; i++) {
+      const inp = $('th' + i);
+      const v = inp ? inp.value.trim() : '';
+      if (v === '' || !/^\d+$/.test(v)) {
+        allFilled = false;
+        break;
+      }
+      vals.push(Number(v));
+    }
+    let ok = allFilled;
+    for (let i = 1; ok && i < vals.length; i++) if (vals[i] <= vals[i - 1]) ok = false;
+    if (!ok) {
+      for (let i = 1; i < 5; i++) {
+        const inp = $('th' + i);
+        if (inp) inp.classList.add('invalid');
+      }
+      el.tierStatus.className = 'status err';
+      el.tierStatus.textContent = L.invalid;
+      return;
+    }
+    for (let i = 1; i < 5; i++) {
+      const inp = $('th' + i);
+      if (inp) inp.classList.remove('invalid');
+    }
+    state.thresholds = vals;
+    save({ thresholds: vals.slice() });
+    el.tierStatus.className = 'status ok';
+    el.tierStatus.textContent = L.saved;
+    syncTierRows(true);
+    renderPreview();
+  }
+
+  function syncTierRows(skipInputs) {
+    if (!tierRowsBuilt) return;
+    for (let i = 0; i < 5; i++) {
+      const row = el.tierList.querySelector('.tier-row[data-i="' + i + '"]');
+      if (!row) continue;
+      const main = row.querySelector('.tn-main');
+      const range = row.querySelector('.tn-range');
+      if (main) main.textContent = L.tierNames[i];
+      if (range) range.textContent = rangeText(i);
+      const icoItem = row.querySelector('.tier-ico .xviews-item');
+      if (icoItem) {
+        icoItem.dataset.anim = state.anim;
+        icoItem.style.color = state.color;
+        const svg = icoItem.querySelector('.xviews-icon');
+        const tc = tierEffectiveColor(i);
+        if (svg) svg.style.color = tc.toLowerCase() !== state.color.toLowerCase() ? tc : '';
+      }
+      const inp = $('th' + i);
+      if (i >= 1 && inp && !skipInputs && document.activeElement !== inp) inp.value = String(state.thresholds[i - 1]);
+      if (i >= 1 && inp && skipInputs) inp.value = String(state.thresholds[i - 1]);
+      const cp = $('tc' + i);
+      const follow = $('follow' + i);
+      if (cp) {
+        const c = state.tierColors[i] || (i === 4 ? DEFAULT_TIER_COLORS[4] : state.color);
+        if (document.activeElement !== cp) cp.value = c;
+        cp.disabled = i < 4 && state.tierColors[i] === '';
+      }
+      if (follow) follow.checked = state.tierColors[i] === '';
+    }
+    el.tierList.classList.toggle('disabled', !state.tiers);
+  }
+
+  function renderAll() {
+    el.optAnim.value = state.anim;
+    el.optEng.checked = state.engagement;
+    el.optTiers.checked = state.tiers;
+    syncSwatches();
+    syncTierRows();
+    renderPreview();
+  }
+
+  // ---------- 事件 ----------
+  el.optAnim.addEventListener('change', () => {
+    state.anim = ANIMS.indexOf(el.optAnim.value) !== -1 ? el.optAnim.value : 'bounce';
+    save({ anim: state.anim });
+    renderAll();
+  });
+
+  el.optEng.addEventListener('change', () => {
+    state.engagement = el.optEng.checked;
+    save({ engagement: state.engagement });
+    renderPreview();
+  });
+
+  el.optTiers.addEventListener('change', () => {
+    state.tiers = el.optTiers.checked;
+    save({ tiers: state.tiers });
+    renderAll();
+  });
+
+  el.btnResetTiers.addEventListener('click', () => {
+    state.thresholds = DEFAULT_THRESHOLDS.slice();
+    state.tierColors = DEFAULT_TIER_COLORS.slice();
+    save({ thresholds: state.thresholds.slice(), tierColors: state.tierColors.slice() });
+    el.tierStatus.className = 'status ok';
+    el.tierStatus.textContent = L.saved;
+    syncTierRows(true);
+    renderPreview();
+  });
+
+  // ---------- CSV 导出 ----------
+  function csvCell(v) {
+    const s = String(v === undefined || v === null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function rowsToCsv(rows) {
+    const header = ZH
+      ? ['链接', '作者', '浏览量', '回复', '转帖', '喜欢', '收藏', '互动率']
+      : ['URL', 'Author', 'Views', 'Replies', 'Reposts', 'Likes', 'Bookmarks', 'Engagement'];
+    const lines = [header.map(csvCell).join(',')];
+    for (const r of rows) {
+      lines.push([r.url, r.handle, r.views, r.replies, r.reposts, r.likes, r.bookmarks, r.er].map(csvCell).join(','));
+    }
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+
+  function downloadCsv(rows) {
+    const blob = new Blob([rowsToCsv(rows)], { type: 'text/csv;charset=utf-8' });
+    const now = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    const name =
+      'x-views-' + now.getFullYear() + p(now.getMonth() + 1) + p(now.getDate()) + '-' + p(now.getHours()) + p(now.getMinutes()) + '.csv';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 1500);
+  }
+
+  el.btnExport.addEventListener('click', async () => {
+    el.exportStatus.className = 'status';
+    el.exportStatus.textContent = L.exporting;
+    try {
+      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tab = tabs && tabs[0];
+      if (!tab || !tab.id) {
+        el.exportStatus.className = 'status err';
+        el.exportStatus.textContent = L.exportEmpty;
+        return;
+      }
+      const res = await chrome.tabs.sendMessage(tab.id, { type: 'xviews-export' });
+      const rows = (res && res.rows) || [];
+      if (!rows.length) {
+        el.exportStatus.className = 'status err';
+        el.exportStatus.textContent = L.exportEmpty;
+        return;
+      }
+      downloadCsv(rows);
+      el.exportStatus.className = 'status ok';
+      el.exportStatus.textContent = L.exportDone.replace('$1', String(rows.length));
+    } catch (e) {
+      el.exportStatus.className = 'status err';
+      el.exportStatus.textContent = L.exportEmpty;
+    }
+  });
+
+  // ---------- 初始化 ----------
+  applyText();
+  buildSwatches();
+  buildTierRows();
+  try {
+    chrome.storage.sync.get(DEFAULTS, (v) => {
+      Object.assign(state, normalize(v || {}));
+      renderAll();
+    });
+  } catch (e) {
+    renderAll();
+  }
+  // 其他页面（弹窗）修改设置时同步刷新
+  try {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'sync') return;
+      let has = false;
+      for (const k in changes) {
+        if (k in DEFAULTS) {
+          state[k] = changes[k].newValue;
+          has = true;
+        }
+      }
+      if (has) {
+        Object.assign(state, normalize(state));
+        renderAll();
+      }
+    });
+  } catch (e) {
+    /* 忽略 */
+  }
+})();

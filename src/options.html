@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>X Views Badge · 设置</title>
+  <link rel="stylesheet" href="content.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-left">
+        <div class="logo-wrap"><img src="../icons/icon128.png" alt=""></div>
+        <div>
+          <div class="kicker">X VIEWS BADGE · SETTINGS</div>
+          <h1 id="tTitle">X 浏览量直显 · 高级设置</h1>
+          <p class="sub" id="tSub"></p>
+        </div>
+      </div>
+      <a class="author-chip" href="https://x.com/gpsma2025" target="_blank" rel="noopener noreferrer">
+        <span class="x-mark">𝕏</span> @gpsma2025
+      </a>
+    </header>
+
+    <!-- 实时预览 -->
+    <section class="card preview-card">
+      <div class="card-head">
+        <div>
+          <h2 id="tPreviewTitle">实时预览</h2>
+          <p class="s-desc" id="tPreviewDesc"></p>
+        </div>
+        <span class="pill" id="tPreviewPill"></span>
+      </div>
+      <div class="preview-stage" id="previewStage"></div>
+    </section>
+
+    <!-- 外观与动效 -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="tLookTitle">外观与动效</h2>
+          <p class="s-desc" id="tLookDesc"></p>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="s-info">
+          <div class="s-name" id="tMainColor">浏览数主色</div>
+          <div class="s-desc" id="tMainColorDesc"></div>
+        </div>
+        <div class="swatches" id="swatches"></div>
+      </div>
+
+      <div class="setting-row">
+        <div class="s-info">
+          <div class="s-name" id="tAnimName">数字动效</div>
+          <div class="s-desc" id="tAnimDesc"></div>
+        </div>
+        <select id="optAnim" class="select">
+          <option value="bounce" id="optAnimBounce">跳跃</option>
+          <option value="pulse" id="optAnimPulse">闪烁</option>
+          <option value="pop" id="optAnimPop">弹入</option>
+          <option value="none" id="optAnimNone">关闭</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="s-info">
+          <div class="s-name" id="tEngName">显示互动率</div>
+          <div class="s-desc" id="tEngDesc"></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="optEng"><span class="slider"></span></label>
+      </div>
+    </section>
+
+    <!-- 分级图标 -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="tTierTitle">分级图标与阈值</h2>
+          <p class="s-desc" id="tTierDesc"></p>
+        </div>
+        <label class="switch"><input type="checkbox" id="optTiers"><span class="slider"></span></label>
+      </div>
+      <div class="tier-list" id="tierList"></div>
+      <div class="tier-foot">
+        <span class="status" id="tierStatus"></span>
+        <button type="button" class="btn ghost" id="btnResetTiers">恢复默认</button>
+      </div>
+    </section>
+
+    <!-- 数据 -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="tDataTitle">数据导出</h2>
+          <p class="s-desc" id="tDataDesc"></p>
+        </div>
+        <button type="button" class="btn primary" id="btnExport">导出当前页 CSV</button>
+      </div>
+      <div class="status" id="exportStatus"></div>
+    </section>
+
+    <footer class="foot">
+      <span id="tFoot"></span>
+    </footer>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

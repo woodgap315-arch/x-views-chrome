@@ -8,9 +8,29 @@
 
   const SOURCE = 'x-views';
   const views = new Map(); // tweetId -> count(number)
-  const settings = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce', tiers: true };
-  const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce', tiers: true };
+  const settings = {
+    enabled: true,
+    format: 'auto',
+    color: '#1d9bf0',
+    anim: 'bounce',
+    tiers: true,
+    thresholds: [1000, 10000, 100000, 1000000],
+    tierColors: ['', '', '', '', '#ff2e1a'],
+    engagement: false,
+  };
+  const DEFAULTS = {
+    enabled: true,
+    format: 'auto',
+    color: '#1d9bf0',
+    anim: 'bounce',
+    tiers: true,
+    thresholds: [1000, 10000, 100000, 1000000],
+    tierColors: ['', '', '', '', '#ff2e1a'],
+    engagement: false,
+  };
   const DEFAULT_COLOR = '#1d9bf0';
+  const DEFAULT_THRESHOLDS = [1000, 10000, 100000, 1000000];
+  const DEFAULT_TIER_COLORS = ['', '', '', '', '#ff2e1a'];
   const ANIMS = ['none', 'bounce', 'pulse', 'pop'];
 
   function normColor(c) {
@@ -19,6 +39,29 @@
 
   function normAnim(a) {
     return ANIMS.indexOf(a) !== -1 ? a : 'bounce';
+  }
+
+  // 4 个阈值必须为正整数且严格递增，不合法时回退默认
+  function normThresholds(arr) {
+    if (Array.isArray(arr) && arr.length === 4) {
+      const nums = arr.map((v) => Math.floor(Number(v)));
+      let ok = nums.every((n) => Number.isFinite(n) && n >= 1);
+      for (let i = 1; ok && i < 4; i++) if (nums[i] <= nums[i - 1]) ok = false;
+      if (ok) return nums;
+    }
+    return DEFAULT_THRESHOLDS.slice();
+  }
+
+  // 5 档颜色：'' 表示跟随主色（爆款默认红色）
+  function normTierColors(arr) {
+    const out = DEFAULT_TIER_COLORS.slice();
+    if (Array.isArray(arr)) {
+      for (let i = 0; i < 5; i++) {
+        const v = String(arr[i] || '');
+        out[i] = v === '' ? (i === 4 ? DEFAULT_TIER_COLORS[4] : '') : /^#[0-9a-f]{6}$/i.test(v) ? v : out[i];
+      }
+    }
+    return out;
   }
   const ARTICLES_SEL = 'article, [role="article"], [data-testid="tweet"]';
 
@@ -43,19 +86,68 @@
   ];
 
   const TIERS = [
-    { min: 0, zh: '普通', en: 'Normal' },
-    { min: 1000, zh: '起量', en: 'Rising' },
-    { min: 10000, zh: '热门', en: 'Hot' },
-    { min: 100000, zh: '飙升', en: 'Trending' },
-    { min: 1000000, zh: '爆款', en: 'Viral' },
+    { zh: '普通', en: 'Normal' },
+    { zh: '起量', en: 'Rising' },
+    { zh: '热门', en: 'Hot' },
+    { zh: '飙升', en: 'Trending' },
+    { zh: '爆款', en: 'Viral' },
   ];
 
   function tierIndexOf(n) {
+    const th = normThresholds(settings.thresholds);
     let idx = 0;
-    for (let i = 0; i < TIERS.length; i++) {
-      if (n >= TIERS[i].min) idx = i;
+    for (let i = 0; i < th.length; i++) {
+      if (n >= th[i]) idx = i + 1;
     }
     return idx;
+  }
+
+  // 某一档的图标颜色：'' 表示跟随主色
+  function tierColorOf(idx) {
+    const tc = normTierColors(settings.tierColors);
+    if (idx === 4 && !tc[4]) return DEFAULT_TIER_COLORS[4];
+    return tc[idx] || '';
+  }
+
+  // 互动率 =（回复 + 转帖 + 喜欢 + 收藏）÷ 浏览
+  function engagementOf(counts, viewsCount) {
+    if (!counts || !viewsCount || viewsCount <= 0) return null;
+    let sum = 0;
+    let has = false;
+    for (const k of ['replies', 'reposts', 'likes', 'bookmarks']) {
+      if (typeof counts[k] === 'number') {
+        sum += counts[k];
+        has = true;
+      }
+    }
+    if (!has) return null;
+    return (sum / viewsCount) * 100;
+  }
+
+  function formatPct(p) {
+    if (p === null || !Number.isFinite(p)) return '';
+    if (p >= 100) return Math.round(p) + '%';
+    if (p >= 10) return (Math.round(p * 10) / 10).toString().replace(/\.0$/, '') + '%';
+    return (Math.round(p * 10) / 10).toFixed(1) + '%';
+  }
+
+  // 从操作栏 aria-label 解析各项互动数，例如：
+  // “120 条回复、30 次转帖、500 次喜欢、33230 次收藏、880000 次观看”
+  function parseAriaCounts(group) {
+    const label = group.getAttribute('aria-label') || '';
+    if (!label) return null;
+    const pick = (re) => {
+      const m = label.match(re);
+      return m ? parseShorthand(m[1]) : null;
+    };
+    const out = {
+      replies: pick(/([\d.,]+\s*[KMB万千亿]?)\s*(?:条回复|回复|repl(?:y|ies))/i),
+      reposts: pick(/([\d.,]+\s*[KMB万千亿]?)\s*(?:次转帖|转帖|转推|次转发|转发|reposts?|retweets?)/i),
+      likes: pick(/([\d.,]+\s*[KMB万千亿]?)\s*(?:次喜欢|喜欢|次点赞|点赞|likes?)/i),
+      bookmarks: pick(/([\d.,]+\s*[KMB万千亿]?)\s*(?:次收藏|收藏|bookmarks?)/i),
+    };
+    if (out.replies === null && out.reposts === null && out.likes === null && out.bookmarks === null) return null;
+    return out;
   }
 
   function tierName(idx) {
@@ -269,6 +361,7 @@
       iconInner(0) +
       '</svg>' +
       '<span class="xviews-num"></span>' +
+      '<span class="xviews-eng"></span>' +
       '</span>';
     return item;
   }
@@ -300,6 +393,7 @@
   // ---------- 渲染 ----------
 
   let renderedCount = 0;
+  const countsMap = new Map(); // tweetId -> { replies, reposts, likes, bookmarks }
 
   function scan() {
     if (!settings.enabled) {
@@ -333,6 +427,12 @@
       }
       if (count === undefined) continue;
 
+      // 各项互动数（回复 / 转帖 / 喜欢 / 收藏）只从 aria-label 解析一次
+      if (!countsMap.has(id)) {
+        const c = parseAriaCounts(group);
+        if (c) countsMap.set(id, c);
+      }
+
       let item = group.querySelector(':scope > [data-xviews]');
       if (!item) {
         item = createItem();
@@ -343,32 +443,89 @@
       const anim = normAnim(settings.anim);
       const tiered = settings.tiers !== false;
       const tierIdx = tierIndexOf(count);
+      const tColor = tiered ? tierColorOf(tierIdx) : '';
+      const showEng = !!settings.engagement;
+      const engPct = showEng ? engagementOf(countsMap.get(id), count) : null;
+      const engText = engPct === null ? '' : (isZh() ? '互动 ' : 'ER ') + formatPct(engPct);
       const sig =
-        String(count) +
-        '|' +
-        (settings.format || 'auto') +
-        '|' +
-        (isZh() ? 'zh' : 'en') +
-        '|' +
-        color +
-        '|' +
-        anim +
-        '|' +
-        (tiered ? 't' + tierIdx : 'plain');
+        [
+          count,
+          settings.format || 'auto',
+          isZh() ? 'zh' : 'en',
+          color,
+          anim,
+          tiered ? 't' + tierIdx + ':' + tColor : 'plain',
+          showEng ? 'e:' + engText : 'e:off',
+        ].join('|');
       if (item.dataset.sig !== sig) {
         item.dataset.sig = sig;
         item.style.color = color;
         item.dataset.anim = anim;
         item.dataset.tier = tiered ? String(tierIdx) : '';
-        item.querySelector('.xviews-icon').innerHTML = iconInner(tierIdx);
+        const iconEl = item.querySelector('.xviews-icon');
+        iconEl.innerHTML = iconInner(tierIdx);
+        iconEl.style.color = tColor || '';
         item.querySelector('.xviews-num').textContent = formatCount(count);
-        const tip = fullText(count) + (tiered ? ' · ' + tierName(tierIdx) : '');
+        const engEl = item.querySelector('.xviews-eng');
+        if (engEl) {
+          engEl.textContent = engText;
+          engEl.style.display = engText ? '' : 'none';
+        }
+        let tip = fullText(count);
+        if (tiered) tip += ' · ' + tierName(tierIdx);
+        if (engPct !== null) {
+          tip += isZh()
+            ? ' · 互动率 ' + formatPct(engPct) + '（回复+转帖+喜欢+收藏 ÷ 浏览）'
+            : ' · Engagement ' + formatPct(engPct) + ' ((replies+reposts+likes+bookmarks) / views)';
+        }
         item.setAttribute('title', tip);
         item.setAttribute('aria-label', tip);
       }
       n++;
     }
     renderedCount = n;
+  }
+
+  // 收集当前页所有已解析帖子的数据，供导出 CSV
+  function collectRows() {
+    const rows = [];
+    const seen = new Set();
+    for (const article of getArticles()) {
+      const id = getTweetId(article);
+      if (!id || seen.has(id)) continue;
+      const group = getActionBar(article);
+      if (!group) continue;
+      let count = views.get(id);
+      if (count === undefined) count = parseAriaViews(group);
+      if (count === undefined || count === null) continue;
+      // 找到这条帖子的状态链接
+      let href = '';
+      const links = article.querySelectorAll('a[href*="/status/"]');
+      for (const a of links) {
+        if (!isOwn(article, a)) continue;
+        const h = a.getAttribute('href') || '';
+        if (/\/(analytics|photo|video|media|likes|retweets|quotes)\b/.test(h)) continue;
+        if (/\/status\/\d+/.test(h)) {
+          href = h;
+          break;
+        }
+      }
+      const handleMatch = href.match(/^\/([A-Za-z0-9_]+)\/status\/\d+/);
+      const counts = countsMap.get(id) || parseAriaCounts(group) || {};
+      const er = engagementOf(counts, count);
+      seen.add(id);
+      rows.push({
+        url: href ? location.origin + href : location.href,
+        handle: handleMatch ? '@' + handleMatch[1] : '',
+        views: count,
+        replies: typeof counts.replies === 'number' ? counts.replies : '',
+        reposts: typeof counts.reposts === 'number' ? counts.reposts : '',
+        likes: typeof counts.likes === 'number' ? counts.likes : '',
+        bookmarks: typeof counts.bookmarks === 'number' ? counts.bookmarks : '',
+        er: er === null ? '' : Math.round(er * 10) / 10 + '%',
+      });
+    }
+    return rows;
   }
 
   let scanTimer = null;
@@ -443,18 +600,28 @@
 
   try {
     chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-      if (!msg || msg.type !== 'xviews-diag') return;
-      requestMainDiag(600).then((main) => {
-        sendResponse({
-          ok: true,
-          enabled: settings.enabled,
-          captured: views.size,
-          rendered: renderedCount,
-          articles: getArticles().length,
-          main: main || null,
+      if (!msg) return;
+      if (msg.type === 'xviews-diag') {
+        requestMainDiag(600).then((main) => {
+          sendResponse({
+            ok: true,
+            enabled: settings.enabled,
+            captured: views.size,
+            rendered: renderedCount,
+            articles: getArticles().length,
+            main: main || null,
+          });
         });
-      });
-      return true; // 异步回复
+        return true; // 异步回复
+      }
+      if (msg.type === 'xviews-export') {
+        try {
+          sendResponse({ ok: true, rows: collectRows() });
+        } catch (_) {
+          sendResponse({ ok: false, rows: [] });
+        }
+        return;
+      }
     });
   } catch (_) {
     /* 忽略 */

@@ -1,4 +1,13 @@
-const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0', anim: 'bounce', tiers: true };
+const DEFAULTS = {
+  enabled: true,
+  format: 'auto',
+  color: '#1d9bf0',
+  anim: 'bounce',
+  tiers: true,
+  thresholds: [1000, 10000, 100000, 1000000],
+  tierColors: ['', '', '', '', '#ff2e1a'],
+  engagement: false,
+};
 const DEFAULT_COLOR = '#1d9bf0';
 const ANIMS = ['none', 'bounce', 'pulse', 'pop'];
 
@@ -9,6 +18,9 @@ const animEl = document.getElementById('anim');
 const tiersEl = document.getElementById('tiers');
 const swatchEls = Array.from(document.querySelectorAll('.swatch'));
 const diagBody = document.getElementById('diagBody');
+const toastEl = document.getElementById('toast');
+const btnExport = document.getElementById('btnExport');
+const btnOptions = document.getElementById('btnOptions');
 
 function t(key, subs) {
   try {
@@ -42,6 +54,8 @@ function applyI18n() {
   set('diagTitle', 'diagTitle');
   set('tipText', 'tipText');
   set('authorLink', 'authorLink');
+  set('btnExport', 'btnExport');
+  set('btnOptions', 'btnOptions');
   diagBody.textContent = t('diagChecking');
   document.title = t('extName');
 
@@ -126,22 +140,105 @@ function renderDiag(res) {
   diagBody.innerHTML = lines.join('<br>');
 }
 
-async function refreshDiag() {
-  try {
-    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-    const tab = tabs && tabs[0];
-    if (!tab || !tab.id) {
+function refreshDiag() {
+  return (async () => {
+    try {
+      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tab = tabs && tabs[0];
+      if (!tab || !tab.id) {
+        renderDiag(null);
+        return;
+      }
+      const res = await Promise.race([
+        chrome.tabs.sendMessage(tab.id, { type: 'xviews-diag' }),
+        new Promise((r) => setTimeout(() => r(null), 1200)),
+      ]);
+      renderDiag(res);
+    } catch (e) {
       renderDiag(null);
-      return;
     }
-    const res = await Promise.race([
-      chrome.tabs.sendMessage(tab.id, { type: 'xviews-diag' }),
-      new Promise((r) => setTimeout(() => r(null), 1200)),
-    ]);
-    renderDiag(res);
+  })();
+}
+
+function showToast(text) {
+  if (!toastEl) return;
+  toastEl.textContent = text || '';
+}
+
+function uiLang() {
+  try {
+    return (chrome.i18n.getUILanguage() || navigator.language || 'zh').toLowerCase();
   } catch (e) {
-    renderDiag(null);
+    return 'zh';
   }
+}
+
+function csvCell(v) {
+  const s = String(v === undefined || v === null ? '' : v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function rowsToCsv(rows) {
+  const zh = uiLang().indexOf('zh') === 0;
+  const header = zh
+    ? ['链接', '作者', '浏览量', '回复', '转帖', '喜欢', '收藏', '互动率']
+    : ['URL', 'Author', 'Views', 'Replies', 'Reposts', 'Likes', 'Bookmarks', 'Engagement'];
+  const lines = [header.map(csvCell).join(',')];
+  for (const r of rows) {
+    lines.push([r.url, r.handle, r.views, r.replies, r.reposts, r.likes, r.bookmarks, r.er].map(csvCell).join(','));
+  }
+  return '\ufeff' + lines.join('\r\n') + '\r\n';
+}
+
+function downloadCsv(rows) {
+  const blob = new Blob([rowsToCsv(rows)], { type: 'text/csv;charset=utf-8' });
+  const now = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  const name =
+    'x-views-' + now.getFullYear() + p(now.getMonth() + 1) + p(now.getDate()) + '-' + p(now.getHours()) + p(now.getMinutes()) + '.csv';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  }, 1500);
+}
+
+if (btnOptions) {
+  btnOptions.addEventListener('click', () => {
+    try {
+      chrome.runtime.openOptionsPage();
+    } catch (e) {
+      /* 忽略 */
+    }
+  });
+}
+
+if (btnExport) {
+  btnExport.addEventListener('click', async () => {
+    showToast(t('toastExporting'));
+    try {
+      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tab = tabs && tabs[0];
+      if (!tab || !tab.id) {
+        showToast(t('toastEmpty'));
+        return;
+      }
+      const res = await chrome.tabs.sendMessage(tab.id, { type: 'xviews-export' });
+      const rows = (res && res.rows) || [];
+      if (!rows.length) {
+        showToast(t('toastEmpty'));
+        return;
+      }
+      downloadCsv(rows);
+      showToast(t('toastDone', [String(rows.length)]));
+    } catch (e) {
+      showToast(t('toastEmpty'));
+    }
+  });
 }
 
 refreshDiag();
