@@ -161,12 +161,20 @@
     return parseShorthand(m[1]);
   }
 
-  // 新版界面里操作栏自带的“查看帖子分析”按钮（柱状图图标），若它已经显示了数字则说明原生已有浏览量
+  // 操作栏里 X 原生是否已经把浏览量数字显示出来了：
+  // - 新版界面自带的“查看帖子分析”柱状图按钮（aria-label 如 “45760661 次观看. 查看帖子分析”）
+  // - 本人帖子 / 详情页的 analytics 入口（a[href*="/analytics"]）
+  // 只有它确实显示了数字才跳过；只显示图标没数字时不跳过，照样在 ♡ 右边插入浏览量
   function nativeViewsShown(group) {
-    const items = group.querySelectorAll('[data-engagement-action="generic"], button');
-    for (const el of items) {
+    const cands = group.querySelectorAll('[aria-label], a[href*="/analytics"]');
+    for (const el of cands) {
+      if (el.closest('[data-xviews]')) continue;
       const label = el.getAttribute('aria-label') || '';
-      if (!/(次观看|次查看|观看|views?)/i.test(label)) continue;
+      const href = el.getAttribute('href') || '';
+      const isViewsEntry =
+        href.indexOf('/analytics') !== -1 ||
+        /(次观看|次查看|次浏览|观看|浏览量|views?\b|analytics|查看帖子分析)/i.test(label);
+      if (!isViewsEntry) continue;
       const txt = (el.textContent || '').trim();
       if (/\d/.test(txt)) return true;
     }
@@ -238,13 +246,7 @@
       const group = getActionBar(article);
       if (!group) continue;
 
-      // 旧版详情页 / 本人帖子原生已有 analytics 入口：不重复插入
-      if (group.querySelector('a[href*="/analytics"]')) {
-        const own = group.querySelector(':scope > [data-xviews]');
-        if (own) own.remove();
-        continue;
-      }
-      // 新版界面若操作栏自带的浏览量按钮已经显示数字，也不再重复插入
+      // 如果 X 原生已经把浏览量数字显示出来（新版自带的浏览量按钮 / 本人帖子的 analytics 入口显示了数字），不重复插入
       if (nativeViewsShown(group)) {
         const own = group.querySelector(':scope > [data-xviews]');
         if (own) own.remove();
