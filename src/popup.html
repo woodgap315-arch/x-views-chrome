@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>X 浏览量直显</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <img src="../icons/icon48.png" alt="">
+      <div>
+        <h1>X 浏览量直显</h1>
+        <p class="sub">在时间线每条帖子的操作栏显示浏览数</p>
+      </div>
+    </div>
+
+    <label class="row">
+      <span>启用插件</span>
+      <input type="checkbox" id="enabled">
+    </label>
+
+    <label class="row">
+      <span>数字格式</span>
+      <select id="format">
+        <option value="auto">自动（跟随页面语言）</option>
+        <option value="exact">完整数字（1,234）</option>
+        <option value="compact">缩写（1.2万 / 1.2K）</option>
+      </select>
+    </label>
+
+    <div class="diag">
+      <div class="diag-title">当前页面诊断</div>
+      <div id="diagBody" class="diag-body">检测中…</div>
+    </div>
+
+    <p class="tip">修改后对已打开的 X 页面即时生效；安装或更新插件后需刷新一次 x.com。</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

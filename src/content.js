@@ -1,0 +1,429 @@
+// X 浏览量直显 —— 隔离世界内容脚本
+// 职责：接收主世界脚本提取到的浏览量（或从操作栏 aria-label 解析），在每条帖子的操作栏
+// “喜欢 ♡”按钮右侧插入浏览量节点。
+// 兼容 2026 新版 X 前端（article 无 data-testid、操作栏用 data-engagement-action 标记）
+// 与旧版前端（data-testid="reply"/"like"/"bookmark"）。
+(() => {
+  'use strict';
+
+  const SOURCE = 'x-views';
+  const views = new Map(); // tweetId -> count(number)
+  const settings = { enabled: true, format: 'auto' };
+  const DEFAULTS = { enabled: true, format: 'auto' };
+  const ARTICLES_SEL = 'article, [role="article"], [data-testid="tweet"]';
+
+  const FALLBACK_ICON =
+    '<svg class="xviews-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"></path>' +
+    '</svg>';
+
+  // ---------- 数字格式化 ----------
+
+  function isZh() {
+    const lang = (document.documentElement.lang || navigator.language || 'zh').toLowerCase();
+    return lang.indexOf('zh') === 0;
+  }
+
+  function trimNum(x) {
+    return (Math.round(x * 10) / 10).toString().replace(/\.0$/, '');
+  }
+
+  function formatCount(n) {
+    const mode = settings.format || 'auto';
+    const zh = isZh();
+
+    if (mode === 'exact') return n.toLocaleString('en-US');
+
+    if (mode === 'compact') {
+      if (n < 1000) return String(n);
+      if (zh) {
+        if (n < 10000) return n.toLocaleString('en-US');
+        return trimNum(n / 10000) + '万';
+      }
+      if (n < 1000000) return trimNum(n / 1000) + 'K';
+      if (n < 1000000000) return trimNum(n / 1000000) + 'M';
+      return trimNum(n / 1000000000) + 'B';
+    }
+
+    // auto：跟随页面语言，风格与 X 原生一致
+    if (zh) {
+      if (n < 10000) return n.toLocaleString('en-US');
+      const w = n / 10000;
+      return (w >= 100 ? String(Math.round(w)) : trimNum(w)) + '万';
+    }
+    if (n < 1000) return String(n);
+    if (n < 1000000) return trimNum(n / 1000) + 'K';
+    if (n < 1000000000) return trimNum(n / 1000000) + 'M';
+    return trimNum(n / 1000000000) + 'B';
+  }
+
+  function fullText(n) {
+    const commas = n.toLocaleString('en-US');
+    return isZh() ? commas + ' 次观看' : commas + ' views';
+  }
+
+  function parseShorthand(s) {
+    const m = String(s).replace(/,/g, '').trim().match(/^([\d.]+)\s*([KMB万千亿]?)$/i);
+    if (!m) return null;
+    let n = parseFloat(m[1]);
+    if (!Number.isFinite(n)) return null;
+    const unit = m[2].toLowerCase();
+    if (unit === 'k' || unit === '千') n *= 1e3;
+    else if (unit === 'm') n *= 1e6;
+    else if (unit === 'b') n *= 1e9;
+    else if (unit === '万') n *= 1e4;
+    else if (unit === '亿') n *= 1e8;
+    return Math.round(n);
+  }
+
+  // ---------- DOM 定位 ----------
+
+  // 判断元素是否为某条帖子（含操作栏）的容器
+  function isTweetArticle(el) {
+    if (!el || el.nodeType !== 1) return false;
+    return !!(el.querySelector('[data-engagement-action="reply"], [data-testid="reply"], div[role="group"]'));
+  }
+
+  function getArticles() {
+    const out = [];
+    const seen = new Set();
+    const nodes = document.querySelectorAll(ARTICLES_SEL);
+    for (const el of nodes) {
+      // 跳过嵌套：如果它本身在另一个已选中的 article 里则忽略
+      if (el.closest('article') && el.closest('article') !== el) continue;
+      if (!isTweetArticle(el)) continue;
+      if (seen.has(el)) continue;
+      seen.add(el);
+      out.push(el);
+    }
+    return out;
+  }
+
+  function getTweetId(article) {
+    // 首选：时间链接（a > time，旧版界面）
+    const timeEl = article.querySelector('a[href*="/status/"] time');
+    if (timeEl) {
+      const a = timeEl.closest('a');
+      const m = ((a && a.getAttribute('href')) || '').match(/\/status\/(\d+)/);
+      if (m) return m[1];
+    }
+    // 新版界面没有 <time>：取帖子自己的状态链接，排除 analytics / photo / video 等
+    const links = article.querySelectorAll('a[href*="/status/"]');
+    for (const a of links) {
+      const href = a.getAttribute('href') || '';
+      if (/\/(analytics|photo|video|media|likes|retweets|quotes)\b/.test(href)) continue;
+      const m = href.match(/\/status\/(\d+)/);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  // 找到操作栏容器（role=group）
+  function getActionBar(article) {
+    let anchor = article.querySelector(
+      '[data-engagement-action="reply"], [data-testid="reply"], [data-engagement-action="like"], [data-testid="like"]'
+    );
+    if (!anchor) {
+      const buttons = article.querySelectorAll('button[role="button"], [role="button"]');
+      for (const b of buttons) {
+        const label = (b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('data-testid') || '');
+        if (/回复|reply|返信|답글/i.test(label)) {
+          anchor = b;
+          break;
+        }
+      }
+    }
+    if (anchor) {
+      let el = anchor;
+      while (el && el !== article) {
+        if (el.getAttribute && el.getAttribute('role') === 'group') return el;
+        el = el.parentElement;
+      }
+    }
+    const groups = article.querySelectorAll('div[role="group"], [role="group"]');
+    for (const g of groups) {
+      const label = g.getAttribute('aria-label') || '';
+      if (/回复|reply|返信|답글|repl/i.test(label)) return g;
+    }
+    return groups[0] || null;
+  }
+
+  // 从操作栏 aria-label 解析浏览量，例如：
+  // “56574 条回复、80414 转帖、662701 次点赞、33230 次收藏、45759893 次观看”
+  // “14 replies, 5 reposts, 12 likes, 1,234 views, 5 bookmarks”
+  function parseAriaViews(group) {
+    const label = group.getAttribute('aria-label') || '';
+    if (!label) return null;
+    const re =
+      /([\d.,]+\s*[KMB万千亿]?)\s*(?:次查看|次观看|次浏览|查看|观看|浏览|views?|vues|visualizaciones|ansichten|impressioni|visualizações|просмотр|閲覧|回表示|조회)/i;
+    const m = label.match(re);
+    if (!m) return null;
+    return parseShorthand(m[1]);
+  }
+
+  // 新版界面里操作栏自带的“查看帖子分析”按钮（柱状图图标），若它已经显示了数字则说明原生已有浏览量
+  function nativeViewsShown(group) {
+    const items = group.querySelectorAll('[data-engagement-action="generic"], button');
+    for (const el of items) {
+      const label = el.getAttribute('aria-label') || '';
+      if (!/(次观看|次查看|观看|views?)/i.test(label)) continue;
+      const txt = (el.textContent || '').trim();
+      if (/\d/.test(txt)) return true;
+    }
+    return false;
+  }
+
+  function topChildOf(group, el) {
+    let top = el;
+    while (top && top.parentElement && top.parentElement !== group) top = top.parentElement;
+    return top && top.parentElement === group ? top : null;
+  }
+
+  function makeIcon() {
+    // 新版 X 用 SVG 雪碧图：<use href="#icon-bar-chart">，页面里存在就直接复用
+    if (document.getElementById('icon-bar-chart')) {
+      return '<svg class="xviews-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-bar-chart"></use></svg>';
+    }
+    return FALLBACK_ICON;
+  }
+
+  function createItem() {
+    const item = document.createElement('div');
+    item.setAttribute('data-xviews', '');
+    item.className = 'xviews-item';
+    item.innerHTML = '<span class="xviews-inner">' + makeIcon() + '<span class="xviews-num"></span></span>';
+    return item;
+  }
+
+  // 优先插在“喜欢 ♡”按钮之后（就是那一排图标里 ♡ 数字右边的位置），找不到时插在书签之前
+  function insertItem(group, item) {
+    const like = group.querySelector(
+      '[data-engagement-action="like"], [data-engagement-action="unlike"], [data-testid="like"], [data-testid="unlike"]'
+    );
+    if (like) {
+      const top = topChildOf(group, like);
+      if (top) {
+        if (top.nextSibling) group.insertBefore(item, top.nextSibling);
+        else group.appendChild(item);
+        return;
+      }
+    }
+    const bookmark = group.querySelector('[data-engagement-action="bookmark"], [data-testid="bookmark"], [data-testid="removeBookmark"]');
+    if (bookmark) {
+      const top = topChildOf(group, bookmark);
+      if (top) {
+        group.insertBefore(item, top);
+        return;
+      }
+    }
+    group.appendChild(item);
+  }
+
+  // ---------- 渲染 ----------
+
+  let renderedCount = 0;
+
+  function scan() {
+    if (!settings.enabled) {
+      renderedCount = 0;
+      return;
+    }
+
+    let n = 0;
+    const articles = getArticles();
+    for (const article of articles) {
+      const id = getTweetId(article);
+      if (!id) continue;
+
+      const group = getActionBar(article);
+      if (!group) continue;
+
+      // 旧版详情页 / 本人帖子原生已有 analytics 入口：不重复插入
+      if (group.querySelector('a[href*="/analytics"]')) {
+        const own = group.querySelector(':scope > [data-xviews]');
+        if (own) own.remove();
+        continue;
+      }
+      // 新版界面若操作栏自带的浏览量按钮已经显示数字，也不再重复插入
+      if (nativeViewsShown(group)) {
+        const own = group.querySelector(':scope > [data-xviews]');
+        if (own) own.remove();
+        continue;
+      }
+
+      let count = views.get(id);
+      if (count === undefined) {
+        const fromAria = parseAriaViews(group);
+        if (fromAria !== null) {
+          views.set(id, fromAria);
+          count = fromAria;
+        }
+      }
+      if (count === undefined) continue;
+
+      let item = group.querySelector(':scope > [data-xviews]');
+      if (!item) {
+        item = createItem();
+        insertItem(group, item);
+      }
+
+      const sig = String(count) + '|' + (settings.format || 'auto') + '|' + (isZh() ? 'zh' : 'en');
+      if (item.dataset.sig !== sig) {
+        item.dataset.sig = sig;
+        item.querySelector('.xviews-num').textContent = formatCount(count);
+        const tip = fullText(count);
+        item.setAttribute('title', tip);
+        item.setAttribute('aria-label', tip);
+      }
+      n++;
+    }
+    renderedCount = n;
+  }
+
+  let scanTimer = null;
+  function scheduleScan() {
+    if (scanTimer) return;
+    scanTimer = setTimeout(() => {
+      scanTimer = null;
+      scan();
+    }, 120);
+  }
+
+  // ---------- 接收主世界数据 ----------
+
+  const pendingDiag = new Map(); // reqId -> resolve
+  let diagSeq = 0;
+
+  window.addEventListener('message', (ev) => {
+    if (ev.source !== window) return;
+    const d = ev.data;
+    if (!d || d.source !== SOURCE || d.dir !== 'to-content') return;
+
+    if (d.type === 'views' || d.type === 'snapshot') {
+      if (!d.data || typeof d.data !== 'object') return;
+      let changed = false;
+      for (const k in d.data) {
+        if (!Object.prototype.hasOwnProperty.call(d.data, k)) continue;
+        const v = d.data[k];
+        if (typeof v === 'number' && views.get(k) !== v) {
+          views.set(k, v);
+          changed = true;
+        }
+      }
+      if (changed) scheduleScan();
+    } else if (d.type === 'diag-response') {
+      const cb = pendingDiag.get(d.reqId);
+      if (cb) {
+        pendingDiag.delete(d.reqId);
+        cb(d.data);
+      }
+    }
+  });
+
+  function requestMainDiag(timeoutMs) {
+    return new Promise((resolve) => {
+      const reqId = 'd' + ++diagSeq;
+      let done = false;
+      const finish = (v) => {
+        if (done) return;
+        done = true;
+        pendingDiag.delete(reqId);
+        resolve(v);
+      };
+      pendingDiag.set(reqId, finish);
+      try {
+        window.postMessage({ source: SOURCE, dir: 'to-main', type: 'diag-request', reqId }, '*');
+      } catch (_) {
+        finish(null);
+        return;
+      }
+      setTimeout(() => finish(null), timeoutMs || 500);
+    });
+  }
+
+  // 请求一次快照，拿到内容脚本启动前已捕获的数据
+  try {
+    window.postMessage({ source: SOURCE, dir: 'to-main', type: 'snapshot-request' }, '*');
+  } catch (_) {
+    /* 忽略 */
+  }
+
+  // ---------- 弹窗诊断 ----------
+
+  try {
+    chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+      if (!msg || msg.type !== 'xviews-diag') return;
+      requestMainDiag(600).then((main) => {
+        sendResponse({
+          ok: true,
+          enabled: settings.enabled,
+          captured: views.size,
+          rendered: renderedCount,
+          articles: getArticles().length,
+          main: main || null,
+        });
+      });
+      return true; // 异步回复
+    });
+  } catch (_) {
+    /* 忽略 */
+  }
+
+  // ---------- 设置 ----------
+
+  function applySettings(next) {
+    Object.assign(settings, next);
+
+    if (!settings.enabled) {
+      document.querySelectorAll('[data-xviews]').forEach((el) => el.remove());
+      renderedCount = 0;
+      return;
+    }
+    // 格式或语言变化时清掉签名强制重绘
+    document.querySelectorAll('[data-xviews]').forEach((el) => {
+      delete el.dataset.sig;
+    });
+    scheduleScan();
+  }
+
+  try {
+    chrome.storage.sync.get(DEFAULTS, (v) => {
+      Object.assign(settings, v);
+      scheduleScan();
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'sync') return;
+      const next = {};
+      let has = false;
+      for (const k in changes) {
+        if (k in DEFAULTS) {
+          next[k] = changes[k].newValue;
+          has = true;
+        }
+      }
+      if (has) applySettings(Object.assign({}, settings, next));
+    });
+  } catch (_) {
+    scheduleScan();
+  }
+
+  // ---------- 监听 DOM 变化（SPA 切页、滚动加载、虚拟列表复用都会触发） ----------
+
+  const mo = new MutationObserver(() => scheduleScan());
+
+  function startObserver() {
+    if (!document.documentElement) {
+      setTimeout(startObserver, 20);
+      return;
+    }
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    scheduleScan();
+  }
+  startObserver();
+
+  try {
+    console.info('[x-views] content script ready');
+  } catch (_) {
+    /* 忽略 */
+  }
+})();

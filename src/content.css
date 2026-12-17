@@ -1,0 +1,46 @@
+/* X 浏览量直显 —— 注入到时间线操作栏的浏览量样式，贴近 X 原生灰字风格（新旧两版界面通用） */
+.xviews-item {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 20px;
+  color: rgb(113, 118, 123);
+  font-size: 13px;
+  font-weight: 400;
+  font-family: "TwitterChirp", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.xviews-inner {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  height: 20px;
+}
+
+.xviews-icon {
+  width: 18.75px;
+  height: 18.75px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.xviews-num {
+  padding-inline-start: 4px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 浅色主题下 X 的次要文字颜色 */
+@media (prefers-color-scheme: light) {
+  .xviews-item {
+    color: rgb(83, 100, 113);
+  }
+}
