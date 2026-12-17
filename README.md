@@ -1,4 +1,6 @@
-# X 浏览量直显（x-views-chrome）
+# X Views Badge — x-views-chrome
+
+中文 | [English](#english)
 
 在 X（Twitter）网页版时间线每条帖子的操作栏里，紧挨着「喜欢 ♡」按钮右侧直接显示该帖的浏览量（如 `4576万`、`1,234`），鼠标悬停可看带千分位的精确数字。
 
@@ -58,3 +60,68 @@ x-views-chrome/
 ## 免责说明
 
 本项目为个人自用的浏览器浏览增强工具，仅读取当前页面已加载的数据并在本地渲染，不修改 X 的任何请求与内容。X 的前端结构与接口字段可能随时调整，如遇不显示请先刷新页面；对外分发前请自行评估 X 服务条款及浏览器扩展商店政策。
+
+---
+
+# English
+
+[中文](#x-浏览量直显x-views-chrome) | English
+
+A Chrome extension that shows each post's view count right next to the Like (♡) button in the action bar on X (Twitter) web — on the home timeline, search results, profiles, lists and every other stream (`4576万`, `1,234`). Hover over the number to see the exact figure with thousands separators.
+
+## Features
+
+- View counts on every post's action bar across timelines, search, profiles and lists
+- Works with both the 2026 redesigned X web frontend (Tailwind + Base UI rewrite) and the legacy frontend
+- Number format options: Auto (follow page language) / Exact (`1,234`) / Compact (`1.2万`, `1.2K`)
+- Popup with on/off toggle, format selector and live diagnostics for the current page
+- Fully local: no official API calls, no data sent to any third-party server, no extra network requests
+
+## Install (unpacked)
+
+1. Download this repository (Code → Download ZIP and extract, or `git clone`)
+2. Open `chrome://extensions/` in Chrome and enable **Developer mode** (top right)
+3. Click **Load unpacked** and select the folder containing `manifest.json`
+4. Open or refresh x.com — that's it (refresh once after installing or updating)
+
+Requires Chrome 111+ (Manifest V3, `world: "MAIN"` content script). Other Chromium-based browsers such as Edge work the same way.
+
+## How it works
+
+| File | Context | Responsibility |
+| --- | --- | --- |
+| `src/main.js` | Page main world (`document_start`) | Intercepts X's own GraphQL responses, recursively collects `views.count` / `ext_views.count` from tweet objects and forwards them to the content script via `postMessage` |
+| `src/content.js` | Isolated-world content script | Resolves a post's view count from the captured map by status ID, or falls back to the action bar's `aria-label` (e.g. `…、45761491 次观看`), then inserts a view-count node right after the Like button; a MutationObserver handles SPA navigation and virtualized list recycling |
+| `src/content.css` | — | Styling that matches X's native secondary text color |
+| `src/popup.*` | Extension popup | On/off toggle, number format, on-page diagnostics |
+
+Notes:
+
+- Two sources with mutual fallback: `views.count` (new) / `ext_views.count` (legacy) in API responses, and the "N 次观看 / N views" segment of the action bar's `aria-label`
+- The redesigned X frontend has no `data-testid` attributes and no `<time>` elements, so the extension locates tweets via `article`, `data-engagement-action="reply|retweet|like|bookmark"` and `/status/<id>` links
+- The icon reuses X's own SVG sprite `#icon-bar-chart` when present, with an inline path fallback
+- Promoted posts and posts that already show native view counts on the detail page are skipped to avoid duplicates
+
+## Permissions
+
+- `storage`: saves the toggle and format preference (`chrome.storage.sync`)
+- Restricted to `https://x.com/*` and `https://twitter.com/*`
+
+## Project layout
+
+```
+x-views-chrome/
+├─ manifest.json
+├─ icons/           16 / 48 / 128 px icons
+└─ src/
+   ├─ main.js       Page main world: API response interception
+   ├─ content.js    Content script: DOM targeting and injection
+   ├─ content.css
+   ├─ popup.html
+   ├─ popup.css
+   └─ popup.js
+```
+
+## Disclaimer
+
+This is a personal, read-only browsing enhancement tool. It only reads data already loaded by the page and renders it locally; it does not modify any of X's requests or content. X may change its frontend markup or API fields at any time — refresh the page if the counts stop appearing. Evaluate X's Terms of Service and browser extension store policies before redistributing.
