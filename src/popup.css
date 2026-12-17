@@ -69,7 +69,10 @@ h1 {
 .color-box {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 6px;
+  max-width: 200px;
 }
 
 .swatch {

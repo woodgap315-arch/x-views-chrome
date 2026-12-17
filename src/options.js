@@ -16,7 +16,12 @@
   const DEFAULT_THRESHOLDS = [1000, 10000, 100000, 1000000];
   const DEFAULT_TIER_COLORS = ['', '', '', '', '#ff2e1a'];
   const ANIMS = ['none', 'bounce', 'pulse', 'pop'];
-  const PALETTE = ['#1d9bf0', '#ff7a00', '#00ba7c', '#f91880', '#ffd400', '#c084fc'];
+  // 主色调色板：24 个精选色，按色相分行（蓝青 / 紫粉红 / 橙黄绿灰）
+  const PALETTE = [
+    '#1d9bf0', '#38bdf8', '#22d3ee', '#2dd4bf', '#14b8a6', '#0ea5e9', '#3b82f6', '#6366f1',
+    '#8b5cf6', '#a855f7', '#c084fc', '#d946ef', '#f472b6', '#f91880', '#fb7185', '#ff2e1a',
+    '#ff7a00', '#fb923c', '#f59e0b', '#ffd400', '#facc15', '#a3e635', '#00ba7c', '#94a3b8',
+  ];
 
   // 与 content.js 保持一致的分级图标
   const ICONS = [
@@ -50,6 +55,7 @@
         lookDesc: '主色作用于浏览数字以及未单独指定颜色的档位图标。',
         mainColor: '浏览数主色',
         mainColorDesc: '弹窗里的预设色与自定义取色器与此同步',
+        mainColorCustom: '自定义取色',
         animName: '数字动效',
         animDesc: '爆款火焰始终燃烧跳动，不受此项影响',
         anims: { bounce: '跳跃', pulse: '闪烁', pop: '弹入', none: '关闭' },
@@ -84,6 +90,7 @@
         lookDesc: 'The main color applies to the count and to any tier that does not set its own color.',
         mainColor: 'Count color',
         mainColorDesc: 'Synced with the presets and picker in the popup',
+        mainColorCustom: 'Custom',
         animName: 'Count animation',
         animDesc: 'The viral flame always burns and bounces regardless of this setting',
         anims: { bounce: 'Bounce', pulse: 'Pulse', pop: 'Pop in', none: 'Off' },
@@ -266,6 +273,8 @@
   // ---------- 主色色点 ----------
   function buildSwatches() {
     el.swatches.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'palette-grid';
     PALETTE.forEach((c) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -273,13 +282,20 @@
       b.style.background = c;
       b.dataset.color = c;
       b.title = c;
+      b.setAttribute('aria-label', c);
       b.addEventListener('click', () => {
         state.color = c;
         save({ color: c });
         renderAll();
       });
-      el.swatches.appendChild(b);
+      grid.appendChild(b);
     });
+    el.swatches.appendChild(grid);
+
+    const custom = document.createElement('div');
+    custom.className = 'color-custom';
+    const lbl = document.createElement('span');
+    lbl.textContent = L.mainColorCustom;
     const picker = document.createElement('input');
     picker.type = 'color';
     picker.id = 'optColor';
@@ -290,7 +306,9 @@
       save({ color: state.color });
       renderAll();
     });
-    el.swatches.appendChild(picker);
+    custom.appendChild(lbl);
+    custom.appendChild(picker);
+    el.swatches.appendChild(custom);
   }
 
   function syncSwatches() {
