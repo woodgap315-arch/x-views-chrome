@@ -13,6 +13,7 @@
 - 数字格式可选：自动跟随页面语言 / 完整数字（1,234）/ 缩写（1.2万、1.2K）
 - 浏览量用醒目颜色标出，颜色可在弹窗里自选（6 个预设色 + 自定义取色器，默认 X 蓝 `#1d9bf0`）
 - 在扩展弹窗中可开关插件、切换数字格式，并查看当前页面的诊断信息
+- 界面支持中文 / English，跟随浏览器语言自动切换（`_locales/zh_CN`、`_locales/en`）
 - 纯本地处理：不调用官方 API、不向任何外部服务器发送数据、无额外网络请求
 
 ## 安装（开发者模式加载）
@@ -51,6 +52,7 @@
 x-views-chrome/
 ├─ manifest.json
 ├─ icons/           16 / 48 / 128 图标
+├─ _locales/        zh_CN 与 en 的界面文案
 └─ src/
    ├─ main.js       页面主世界：接口响应拦截
    ├─ content.js    内容脚本：DOM 定位与注入
@@ -81,6 +83,7 @@ Author on X (Twitter): [@gpsma2025](https://x.com/gpsma2025)
 - Number format options: Auto (follow page language) / Exact (`1,234`) / Compact (`1.2万`, `1.2K`)
 - View counts are highlighted in a vivid color of your choice — 6 presets plus a custom color picker in the popup (default X blue `#1d9bf0`)
 - Popup with on/off toggle, format selector and live diagnostics for the current page
+- UI in Chinese / English, automatically following the browser language (`_locales/zh_CN`, `_locales/en`)
 - Fully local: no official API calls, no data sent to any third-party server, no extra network requests
 
 ## Install (unpacked)
@@ -119,6 +122,7 @@ Notes:
 x-views-chrome/
 ├─ manifest.json
 ├─ icons/           16 / 48 / 128 px icons
+├─ _locales/        UI strings for zh_CN and en
 └─ src/
    ├─ main.js       Page main world: API response interception
    ├─ content.js    Content script: DOM targeting and injection

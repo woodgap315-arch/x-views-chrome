@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html>
 <head>
   <meta charset="utf-8">
-  <title>X 浏览量直显</title>
+  <title>X Views</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -10,44 +10,44 @@
     <div class="head">
       <img src="../icons/icon48.png" alt="">
       <div>
-        <h1>X 浏览量直显</h1>
-        <p class="sub">在时间线每条帖子的操作栏显示浏览数</p>
+        <h1 id="titleText">X 浏览量直显</h1>
+        <p class="sub" id="subText"></p>
       </div>
     </div>
 
     <label class="row">
-      <span>启用插件</span>
+      <span id="lblEnabled">启用插件</span>
       <input type="checkbox" id="enabled">
     </label>
 
     <label class="row">
-      <span>数字格式</span>
+      <span id="lblFormat">数字格式</span>
       <select id="format">
-        <option value="auto">自动（跟随页面语言）</option>
-        <option value="exact">完整数字（1,234）</option>
-        <option value="compact">缩写（1.2万 / 1.2K）</option>
+        <option value="auto" id="optAuto">自动（跟随页面语言）</option>
+        <option value="exact" id="optExact">完整数字（1,234）</option>
+        <option value="compact" id="optCompact">缩写（1.2万 / 1.2K）</option>
       </select>
     </label>
 
     <div class="row">
-      <span>浏览数颜色</span>
+      <span id="lblColor">浏览数颜色</span>
       <span class="color-box">
-        <button type="button" class="swatch" data-color="#1d9bf0" style="background:#1d9bf0" title="X 蓝"></button>
-        <button type="button" class="swatch" data-color="#ff7a00" style="background:#ff7a00" title="橙"></button>
-        <button type="button" class="swatch" data-color="#00ba7c" style="background:#00ba7c" title="绿"></button>
-        <button type="button" class="swatch" data-color="#f91880" style="background:#f91880" title="粉"></button>
-        <button type="button" class="swatch" data-color="#ffd400" style="background:#ffd400" title="黄"></button>
-        <button type="button" class="swatch" data-color="#c084fc" style="background:#c084fc" title="紫"></button>
-        <input type="color" id="color" value="#1d9bf0" title="自定义颜色">
+        <button type="button" class="swatch" data-color="#1d9bf0" data-i18n-title="colorBlue" style="background:#1d9bf0"></button>
+        <button type="button" class="swatch" data-color="#ff7a00" data-i18n-title="colorOrange" style="background:#ff7a00"></button>
+        <button type="button" class="swatch" data-color="#00ba7c" data-i18n-title="colorGreen" style="background:#00ba7c"></button>
+        <button type="button" class="swatch" data-color="#f91880" data-i18n-title="colorPink" style="background:#f91880"></button>
+        <button type="button" class="swatch" data-color="#ffd400" data-i18n-title="colorYellow" style="background:#ffd400"></button>
+        <button type="button" class="swatch" data-color="#c084fc" data-i18n-title="colorPurple" style="background:#c084fc"></button>
+        <input type="color" id="color" value="#1d9bf0" data-i18n-title="colorCustom">
       </span>
     </div>
 
     <div class="diag">
-      <div class="diag-title">当前页面诊断</div>
-      <div id="diagBody" class="diag-body">检测中…</div>
+      <div class="diag-title" id="diagTitle">当前页面诊断</div>
+      <div id="diagBody" class="diag-body"></div>
     </div>
 
-    <p class="tip">修改后对已打开的 X 页面即时生效；安装或更新插件后需刷新一次 x.com。</p>
+    <p class="tip" id="tipText"></p>
   </div>
   <script src="popup.js"></script>
 </body>

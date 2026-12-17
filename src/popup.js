@@ -7,9 +7,47 @@ const colorEl = document.getElementById('color');
 const swatchEls = Array.from(document.querySelectorAll('.swatch'));
 const diagBody = document.getElementById('diagBody');
 
+function t(key, subs) {
+  try {
+    const m = chrome.i18n.getMessage(key, subs);
+    if (m) return m;
+  } catch (e) {
+    /* 忽略 */
+  }
+  return key;
+}
+
+function applyI18n() {
+  const set = (id, key) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t(key);
+  };
+  set('titleText', 'extName');
+  set('subText', 'popupSub');
+  set('lblEnabled', 'lblEnabled');
+  set('lblFormat', 'lblFormat');
+  set('optAuto', 'optAuto');
+  set('optExact', 'optExact');
+  set('optCompact', 'optCompact');
+  set('lblColor', 'lblColor');
+  set('diagTitle', 'diagTitle');
+  set('tipText', 'tipText');
+  diagBody.textContent = t('diagChecking');
+  document.title = t('extName');
+
+  swatchEls.forEach((btn) => {
+    const k = btn.getAttribute('data-i18n-title');
+    if (k) btn.title = t(k);
+  });
+  const ck = colorEl.getAttribute('data-i18n-title');
+  if (ck) colorEl.title = t(ck);
+}
+
 function normColor(c) {
   return /^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : DEFAULT_COLOR;
 }
+
+applyI18n();
 
 chrome.storage.sync.get(DEFAULTS, (v) => {
   enabledEl.checked = v.enabled !== false;
@@ -44,27 +82,25 @@ function esc(s) {
 function renderDiag(res) {
   if (!res || !res.ok) {
     diagBody.innerHTML =
-      '<span class="bad">未连接到 X 页面</span><br>' +
-      '请在已打开的 x.com 标签页刷新一次，再点开此弹窗。';
+      '<span class="bad">' + esc(t('diagDisconnected')) + '</span><br>' + esc(t('diagDisconnectedHint'));
     return;
   }
   const m = res.main;
   const lines = [];
-  lines.push('<span class="ok">内容脚本：运行中</span>');
-  lines.push('页面帖子数：' + res.articles + '　已注入浏览数：' + res.rendered);
-  lines.push('已捕获浏览数：' + res.captured + ' 条');
+  lines.push('<span class="ok">' + esc(t('diagScriptRunning')) + '</span>');
+  lines.push(esc(t('diagArticles', [String(res.articles), String(res.rendered)])));
+  lines.push(esc(t('diagCaptured', [String(res.captured)])));
 
   if (m) {
-    lines.push('<span class="ok">接口钩子：正常</span>');
-    lines.push(
-      '已拦截接口响应：' + m.responses + ' 个（解析成功 ' + m.parsed + '，含浏览数字段 ' + m.matched + '）'
-    );
+    lines.push('<span class="ok">' + esc(t('diagHookOk')) + '</span>');
+    lines.push(esc(t('diagResponses', [String(m.responses), String(m.parsed), String(m.matched)])));
     if (m.lastOp) {
-      const v = m.lastHasViews === null ? '未知' : m.lastHasViews ? '含 views' : '不含 views';
-      lines.push('最近接口：' + esc(m.lastOp) + ' · ' + v);
+      const v =
+        m.lastHasViews === null ? t('diagUnknown') : m.lastHasViews ? t('diagHasViews') : t('diagNoViews');
+      lines.push(esc(t('diagLastOp', [m.lastOp, v])));
     }
   } else {
-    lines.push('<span class="bad">接口钩子：无响应</span>（主世界脚本未运行或被覆盖）');
+    lines.push('<span class="bad">' + esc(t('diagHookBad')) + '</span>');
   }
   diagBody.innerHTML = lines.join('<br>');
 }
