@@ -8,8 +8,13 @@
 
   const SOURCE = 'x-views';
   const views = new Map(); // tweetId -> count(number)
-  const settings = { enabled: true, format: 'auto' };
-  const DEFAULTS = { enabled: true, format: 'auto' };
+  const settings = { enabled: true, format: 'auto', color: '#1d9bf0' };
+  const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0' };
+  const DEFAULT_COLOR = '#1d9bf0';
+
+  function normColor(c) {
+    return /^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : DEFAULT_COLOR;
+  }
   const ARTICLES_SEL = 'article, [role="article"], [data-testid="tweet"]';
 
   const FALLBACK_ICON =
@@ -269,9 +274,12 @@
         insertItem(group, item);
       }
 
-      const sig = String(count) + '|' + (settings.format || 'auto') + '|' + (isZh() ? 'zh' : 'en');
+      const color = normColor(settings.color);
+      const sig =
+        String(count) + '|' + (settings.format || 'auto') + '|' + (isZh() ? 'zh' : 'en') + '|' + color;
       if (item.dataset.sig !== sig) {
         item.dataset.sig = sig;
+        item.style.color = color;
         item.querySelector('.xviews-num').textContent = formatCount(count);
         const tip = fullText(count);
         item.setAttribute('title', tip);

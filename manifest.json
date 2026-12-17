@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X 浏览量直显",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "在 X（Twitter）时间线每条帖子的操作栏直接显示浏览量，数字本地解析，不上传任何数据。",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],

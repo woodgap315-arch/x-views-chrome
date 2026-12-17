@@ -1,12 +1,20 @@
-const DEFAULTS = { enabled: true, format: 'auto' };
+const DEFAULTS = { enabled: true, format: 'auto', color: '#1d9bf0' };
+const DEFAULT_COLOR = '#1d9bf0';
 
 const enabledEl = document.getElementById('enabled');
 const formatEl = document.getElementById('format');
+const colorEl = document.getElementById('color');
+const swatchEls = Array.from(document.querySelectorAll('.swatch'));
 const diagBody = document.getElementById('diagBody');
+
+function normColor(c) {
+  return /^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : DEFAULT_COLOR;
+}
 
 chrome.storage.sync.get(DEFAULTS, (v) => {
   enabledEl.checked = v.enabled !== false;
   formatEl.value = v.format || 'auto';
+  colorEl.value = normColor(v.color);
 });
 
 enabledEl.addEventListener('change', () => {
@@ -15,6 +23,18 @@ enabledEl.addEventListener('change', () => {
 
 formatEl.addEventListener('change', () => {
   chrome.storage.sync.set({ format: formatEl.value });
+});
+
+colorEl.addEventListener('input', () => {
+  chrome.storage.sync.set({ color: normColor(colorEl.value) });
+});
+
+swatchEls.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const c = normColor(btn.getAttribute('data-color'));
+    colorEl.value = c;
+    chrome.storage.sync.set({ color: c });
+  });
 });
 
 function esc(s) {

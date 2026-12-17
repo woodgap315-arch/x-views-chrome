@@ -11,6 +11,7 @@
 - 首页时间线、搜索、个人主页、列表等所有流式页面，每条帖子操作栏显示浏览量
 - 兼容 2026 新版 X 前端（Tailwind + Base UI 重构版）与旧版前端
 - 数字格式可选：自动跟随页面语言 / 完整数字（1,234）/ 缩写（1.2万、1.2K）
+- 浏览量用醒目颜色标出，颜色可在弹窗里自选（6 个预设色 + 自定义取色器，默认 X 蓝 `#1d9bf0`）
 - 在扩展弹窗中可开关插件、切换数字格式，并查看当前页面的诊断信息
 - 纯本地处理：不调用官方 API、不向任何外部服务器发送数据、无额外网络请求
 
@@ -78,6 +79,7 @@ Author on X (Twitter): [@gpsma2025](https://x.com/gpsma2025)
 - View counts on every post's action bar across timelines, search, profiles and lists
 - Works with both the 2026 redesigned X web frontend (Tailwind + Base UI rewrite) and the legacy frontend
 - Number format options: Auto (follow page language) / Exact (`1,234`) / Compact (`1.2万`, `1.2K`)
+- View counts are highlighted in a vivid color of your choice — 6 presets plus a custom color picker in the popup (default X blue `#1d9bf0`)
 - Popup with on/off toggle, format selector and live diagnostics for the current page
 - Fully local: no official API calls, no data sent to any third-party server, no extra network requests
 
