@@ -105,7 +105,34 @@
   transform-origin: center bottom;
 }
 
-/* 系统开启“减少动态效果”时自动关闭动画 */
+/* 爆款（≥100 万）：图标固定为红色火焰，持续燃烧跳动（不受“数字动效”开关影响） */
+@keyframes xviews-fire {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+  15% {
+    transform: translateY(-2.6px) scale(1.08, 0.94) rotate(-4deg);
+  }
+  35% {
+    transform: translateY(0.4px) scale(0.94, 1.07) rotate(3.5deg);
+  }
+  55% {
+    transform: translateY(-1.9px) scale(1.06, 0.96) rotate(-2.5deg);
+  }
+  75% {
+    transform: translateY(0.3px) scale(0.96, 1.05) rotate(2deg);
+  }
+}
+
+.xviews-item[data-tier="4"] .xviews-icon {
+  color: #ff2e1a;
+  transform-origin: center bottom;
+  animation: xviews-fire 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 0 2.5px rgba(255, 46, 26, 0.55));
+}
+
+/* 系统开启“减少动态效果”时自动关闭数字动画 */
 @media (prefers-reduced-motion: reduce) {
   .xviews-item .xviews-num {
     animation: none !important;

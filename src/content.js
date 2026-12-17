@@ -37,8 +37,9 @@
     '<rect x="3.5" y="13" width="4.6" height="8" rx="1.3"></rect><rect x="9.7" y="8.6" width="4.6" height="12.4" rx="1.3"></rect><rect x="15.9" y="3.8" width="4.6" height="17.2" rx="1.3"></rect>',
     // LV.3 飙升：上升折线箭头
     '<path d="M3.5 16.8 9.2 11.2l4 3.6 6.6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14.8 7.4h5.6V13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>',
-    // LV.4 爆款：火焰
-    '<path fill-rule="evenodd" clip-rule="evenodd" d="M12.4 2.3c.5 2.7 2.2 4.6 3.7 6.2 1.7 1.8 3.1 3.7 3.1 6.2A7.2 7.2 0 0 1 12 21.9a7.2 7.2 0 0 1-7.2-7.2c0-2.4 1.2-4.4 2.8-5.9.4 1.5 1.2 2.5 2.3 3-.7-3.4.1-6.9 1.5-9.5zM12 20a3.2 3.2 0 0 0 3.3-3.3c0-1.7-1.2-2.8-2-4.2-.9 1-2.6 1.5-3.4 2.8-.4.7-.6 1.4-.6 2A3.2 3.2 0 0 0 12 20z"></path>',
+    // LV.4 爆款：燃烧的火焰（红色外焰 + 橙黄色内焰，配合样式里的持续跳动动画）
+    '<path d="M12.4 2.3c.5 2.7 2.2 4.6 3.7 6.2 1.7 1.8 3.1 3.7 3.1 6.2A7.2 7.2 0 0 1 12 21.9a7.2 7.2 0 0 1-7.2-7.2c0-2.4 1.2-4.4 2.8-5.9.4 1.5 1.2 2.5 2.3 3-.7-3.4.1-6.9 1.5-9.5z"></path>' +
+    '<path fill="#ffc531" d="M12 20a3.2 3.2 0 0 0 3.3-3.3c0-1.7-1.2-2.8-2-4.2-.9 1-2.6 1.5-3.4 2.8-.4.7-.6 1.4-.6 2A3.2 3.2 0 0 0 12 20z"></path>',
   ];
 
   const TIERS = [
