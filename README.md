@@ -4,6 +4,8 @@
 
 在 X（Twitter）网页版时间线每条帖子的操作栏里，紧挨着「喜欢 ♡」按钮右侧直接显示该帖的浏览量（如 `4576万`、`1,234`），鼠标悬停可看带千分位的精确数字。
 
+作者 X（Twitter）：[@gpsma2025](https://x.com/gpsma2025)
+
 ## 功能
 
 - 首页时间线、搜索、个人主页、列表等所有流式页面，每条帖子操作栏显示浏览量
@@ -68,6 +70,8 @@ x-views-chrome/
 [中文](#x-浏览量直显x-views-chrome) | English
 
 A Chrome extension that shows each post's view count right next to the Like (♡) button in the action bar on X (Twitter) web — on the home timeline, search results, profiles, lists and every other stream (`4576万`, `1,234`). Hover over the number to see the exact figure with thousands separators.
+
+Author on X (Twitter): [@gpsma2025](https://x.com/gpsma2025)
 
 ## Features
 
