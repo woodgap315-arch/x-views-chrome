@@ -35,5 +35,6 @@
   "diagHasViews": { "message": "含 views" },
   "diagNoViews": { "message": "不含 views" },
   "diagUnknown": { "message": "未知" },
-  "tipText": { "message": "修改后对已打开的 X 页面即时生效；安装或更新插件后需刷新一次 x.com。" }
+  "tipText": { "message": "修改后对已打开的 X 页面即时生效；安装或更新插件后需刷新一次 x.com。" },
+  "authorLink": { "message": "作者 X：@gpsma2025" }
 }

@@ -137,13 +137,18 @@
     return !!(el.querySelector('[data-engagement-action="reply"], [data-testid="reply"], div[role="group"]'));
   }
 
+  // 判断元素是否属于当前这条帖子（而不是嵌套在它里面的其他帖子，如详情页里的回复串）
+  function isOwn(article, el) {
+    if (!el) return false;
+    const c = el.closest('article, [data-testid="tweet"]');
+    return !c || c === article;
+  }
+
   function getArticles() {
     const out = [];
     const seen = new Set();
     const nodes = document.querySelectorAll(ARTICLES_SEL);
     for (const el of nodes) {
-      // 跳过嵌套：如果它本身在另一个已选中的 article 里则忽略
-      if (el.closest('article') && el.closest('article') !== el) continue;
       if (!isTweetArticle(el)) continue;
       if (seen.has(el)) continue;
       seen.add(el);
@@ -157,12 +162,15 @@
     const timeEl = article.querySelector('a[href*="/status/"] time');
     if (timeEl) {
       const a = timeEl.closest('a');
-      const m = ((a && a.getAttribute('href')) || '').match(/\/status\/(\d+)/);
-      if (m) return m[1];
+      if (a && isOwn(article, a)) {
+        const m = (a.getAttribute('href') || '').match(/\/status\/(\d+)/);
+        if (m) return m[1];
+      }
     }
     // 新版界面没有 <time>：取帖子自己的状态链接，排除 analytics / photo / video 等
     const links = article.querySelectorAll('a[href*="/status/"]');
     for (const a of links) {
+      if (!isOwn(article, a)) continue;
       const href = a.getAttribute('href') || '';
       if (/\/(analytics|photo|video|media|likes|retweets|quotes)\b/.test(href)) continue;
       const m = href.match(/\/status\/(\d+)/);
@@ -171,14 +179,22 @@
     return null;
   }
 
-  // 找到操作栏容器（role=group）
+  // 找到操作栏容器（role=group），必须是这条帖子自己的操作栏
   function getActionBar(article) {
-    let anchor = article.querySelector(
+    let anchor = null;
+    const anchors = article.querySelectorAll(
       '[data-engagement-action="reply"], [data-testid="reply"], [data-engagement-action="like"], [data-testid="like"]'
     );
+    for (const a of anchors) {
+      if (isOwn(article, a)) {
+        anchor = a;
+        break;
+      }
+    }
     if (!anchor) {
       const buttons = article.querySelectorAll('button[role="button"], [role="button"]');
       for (const b of buttons) {
+        if (!isOwn(article, b)) continue;
         const label = (b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('data-testid') || '');
         if (/回复|reply|返信|답글/i.test(label)) {
           anchor = b;
@@ -194,11 +210,14 @@
       }
     }
     const groups = article.querySelectorAll('div[role="group"], [role="group"]');
+    let firstOwn = null;
     for (const g of groups) {
+      if (!isOwn(article, g)) continue;
       const label = g.getAttribute('aria-label') || '';
       if (/回复|reply|返信|답글|repl/i.test(label)) return g;
+      if (!firstOwn) firstOwn = g;
     }
-    return groups[0] || null;
+    return firstOwn;
   }
 
   // 从操作栏 aria-label 解析浏览量，例如：

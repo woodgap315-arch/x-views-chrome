@@ -35,5 +35,6 @@
   "diagHasViews": { "message": "has views" },
   "diagNoViews": { "message": "no views" },
   "diagUnknown": { "message": "unknown" },
-  "tipText": { "message": "Changes apply instantly to open X pages; refresh x.com once after installing or updating." }
+  "tipText": { "message": "Changes apply instantly to open X pages; refresh x.com once after installing or updating." },
+  "authorLink": { "message": "Author on X: @gpsma2025" }
 }

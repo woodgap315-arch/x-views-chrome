@@ -9,12 +9,13 @@
 ## 功能
 
 - 首页时间线、搜索、个人主页、列表等所有流式页面，每条帖子操作栏显示浏览量
+- 详情页里的回复（含嵌套回复串）同样显示浏览量，按每条回复自己的帖子归属定位，不串位
 - 兼容 2026 新版 X 前端（Tailwind + Base UI 重构版）与旧版前端
 - 数字格式可选：自动跟随页面语言 / 完整数字（1,234）/ 缩写（1.2万、1.2K）
 - 浏览量用醒目颜色标出，颜色可在弹窗里自选（6 个预设色 + 自定义取色器，默认 X 蓝 `#1d9bf0`）
 - 数字动效可选：跳跃 / 闪烁 / 弹入 / 关闭（默认跳跃，系统开启“减少动态效果”时自动不动）
 - 浏览量分级图标：按原始浏览量换用 5 档图标——普通（< 1,000，单柱）/ 起量（≥ 1,000，双柱）/ 热门（≥ 1 万，三柱）/ 飙升（≥ 10 万，上升箭头）/ 爆款（≥ 100 万，红色燃烧火焰，持续跳动），可在弹窗里关闭
-- 在扩展弹窗中可开关插件、切换数字格式与动效，并查看当前页面的诊断信息
+- 在扩展弹窗中可开关插件、切换数字格式与动效，并查看当前页面的诊断信息；弹窗底部附作者 X（Twitter）：[@gpsma2025](https://x.com/gpsma2025)
 - 界面支持中文 / English，跟随浏览器语言自动切换（`_locales/zh_CN`、`_locales/en`）
 - 纯本地处理：不调用官方 API、不向任何外部服务器发送数据、无额外网络请求
 
@@ -81,12 +82,13 @@ Author on X (Twitter): [@gpsma2025](https://x.com/gpsma2025)
 ## Features
 
 - View counts on every post's action bar across timelines, search, profiles and lists
+- Replies on tweet detail pages (including nested reply threads) also show view counts, matched to each reply's own tweet
 - Works with both the 2026 redesigned X web frontend (Tailwind + Base UI rewrite) and the legacy frontend
 - Number format options: Auto (follow page language) / Exact (`1,234`) / Compact (`1.2万`, `1.2K`)
 - View counts are highlighted in a vivid color of your choice — 6 presets plus a custom color picker in the popup (default X blue `#1d9bf0`)
 - Count animation options: Bounce / Pulse / Pop in / Off (default Bounce; disabled automatically when the OS asks for reduced motion)
 - Tiered view icons: 5 tiers based on the raw view count — Normal (< 1,000, single bar) / Rising (≥ 1,000, two bars) / Hot (≥ 10K, three bars) / Trending (≥ 100K, rising arrow) / Viral (≥ 1M, red burning flame that keeps flickering); can be turned off in the popup
-- Popup with on/off toggle, format and animation selectors and live diagnostics for the current page
+- Popup with on/off toggle, format and animation selectors and live diagnostics for the current page; the popup footer links to the author on X: [@gpsma2025](https://x.com/gpsma2025)
 - UI in Chinese / English, automatically following the browser language (`_locales/zh_CN`, `_locales/en`)
 - Fully local: no official API calls, no data sent to any third-party server, no extra network requests
 

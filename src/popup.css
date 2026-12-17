@@ -132,3 +132,18 @@ h1 {
   line-height: 1.5;
   color: #71767b;
 }
+
+.author {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.author a {
+  color: #1d9bf0;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.author a:hover {
+  text-decoration: underline;
+}

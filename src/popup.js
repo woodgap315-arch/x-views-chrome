@@ -41,6 +41,7 @@ function applyI18n() {
   set('animNone', 'animNone');
   set('diagTitle', 'diagTitle');
   set('tipText', 'tipText');
+  set('authorLink', 'authorLink');
   diagBody.textContent = t('diagChecking');
   document.title = t('extName');
 
